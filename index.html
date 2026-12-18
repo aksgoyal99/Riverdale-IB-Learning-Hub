@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverdale Learning Hub</title>
+<meta name="claude:search" content="A school management app for an IB Middle Years and Primary Years school. Staff manage year groups, students, classes, MYP unit plans, tasks, criterion grading, gradebooks, attendance and term reports; students see their classes, submit work and view feedback. Clean sidebar layout with ice-blue ground and ink text, like a learning management system or student information system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--card:light-dark(#ffffff,#0b3242);--ink:light-dark(#06222e,#e6f4f9);--mute:light-dark(#4d6a76,#9dbac6);--line:light-dark(#c3dde6,#1d4a5c);--acc:#ff2e7e;--acc2:light-dark(#0a6c8c,#58c4e6);--side:light-dark(#06222e,#041821);--good:light-dark(#137a4b,#5fd39b);--warn:light-dark(#a15c00,#ffb257);--bad:light-dark(#b3123e,#ff7a9e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px}h3{font-size:17px}
+a{color:var(--acc2)}
+pre,.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.acc{background:var(--acc);color:#fff}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.navi:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#e6f4f9;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-family:"Space Grotesk";font-size:20px;font-weight:600;padding:4px 10px 18px;line-height:1.15}
+.brand span{color:var(--acc)}
+.navi{display:block;width:100%;text-align:left;background:transparent;color:#cfe6ee;border-radius:10px;padding:10px 12px;font-weight:500;min-height:44px}
+.navi.on{background:#0f3d50;color:#fff;box-shadow:inset 3px 0 0 var(--acc)}
+.who{margin-top:auto;border-top:1px solid #1d4a5c;padding-top:14px;font-size:13px;color:#9dbac6}
+.who select{background:#0b3242;color:#fff;border-color:#1d4a5c;margin-top:6px}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:6px}
+.crumb button{background:none;color:var(--acc2);padding:0;min-height:0;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px}
+.stat{background:var(--ink);color:var(--bg);border-radius:16px;padding:16px 18px}
+.stat b{display:block;font-family:"Space Grotesk";font-size:36px;line-height:1}
+.stat span{font-size:14px;opacity:.8}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;color:var(--ink);font-weight:400;display:block;width:100%}
+.tile h3{margin-bottom:6px}
+.tile p{margin:0;color:var(--mute);font-size:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{background:none;color:var(--mute);border-radius:0;border-bottom:3px solid transparent;font-weight:600}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td select,td input{min-height:38px;padding:5px 8px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.p-sum{color:var(--acc)}.p-for{color:var(--acc2)}.p-ok{color:var(--good)}.p-late{color:var(--warn)}.p-no{color:var(--mute)}.p-bad{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;text-align:left;color:var(--ink);font-weight:400}
+.date{flex:none;width:54px;text-align:center;border-radius:10px;background:var(--bg);padding:4px 0;font-size:12px;font-weight:600;color:var(--mute)}
+.date b{display:block;font-size:20px;color:var(--ink);font-family:"Space Grotesk"}
+.grow{flex:1}
+.mute{color:var(--mute);font-size:14px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sec h3{margin-bottom:6px}
+.sec p{margin:4px 0;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);border-radius:99px;padding:3px 10px;font-size:13px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:4px 12px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:400;margin:0;min-height:36px}
+.checks input{width:20px;min-height:20px}
+.att{display:flex;gap:4px}
+.att button{min-height:38px;padding:4px 10px;background:var(--bg);color:var(--ink);font-size:14px}
+.att button.on.P{background:var(--good);color:#fff}.att button.on.A{background:var(--bad);color:#fff}.att button.on.L{background:var(--warn);color:#fff}.att button.on.S{background:var(--acc2);color:#fff}
+.grade{font-family:"Space Grotesk";font-size:22px;font-weight:600;color:var(--acc)}
+.banner{background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#06222e99}
+dialog form{padding:22px;max-height:86vh;overflow:auto}
+.dfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:9}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.mob{display:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}.brand{width:100%;padding:4px 6px 8px}.navi{width:auto;padding:8px 12px}.who{width:100%;margin-top:6px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side" aria-label="Main menu">
+    <div class="brand">Riverdale<br>Learning Hub<span>.</span></div>
+    <div id="nav"></div>
+    <div class="who">
+      Viewing as
+      <select id="role" aria-label="Viewing as"></select>
+    </div>
+  </nav>
+  <main id="main"><p class="mute">Loading the school…</p></main>
+</div>
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{if(!s)return null;const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=s=>{const d=pd(s);return d?d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear():''};
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+
+/* ---------- IB reference data ---------- */
+const CRIT={
+ 'Language and literature':['Analysing','Organizing','Producing text','Using language'],
+ 'Language acquisition':['Listening','Reading','Speaking','Writing'],
+ 'Individuals and societies':['Knowing and understanding','Investigating','Communicating','Thinking critically'],
+ 'Sciences':['Knowing and understanding','Inquiring and designing','Processing and evaluating','Reflecting on the impacts of science'],
+ 'Mathematics':['Knowing and understanding','Investigating patterns','Communicating','Applying mathematics in real-life contexts'],
+ 'Arts':['Investigating','Developing','Creating/performing','Evaluating'],
+ 'Physical and health education':['Knowing and understanding','Planning for performance','Applying and performing','Reflecting and improving performance'],
+ 'Design':['Inquiring and analysing','Developing ideas','Creating the solution','Evaluating']};
+const GROUPS=Object.keys(CRIT);
+const KEYC=['Aesthetics','Change','Communication','Communities','Connections','Creativity','Culture','Development','Form','Global interactions','Identity','Logic','Perspective','Relationships','Systems','Time, place and space'];
+const GC=['Identities and relationships','Orientation in space and time','Personal and cultural expression','Scientific and technical innovation','Globalization and sustainability','Fairness and development'];
+const LP=['Inquirers','Knowledgeable','Thinkers','Communicators','Principled','Open-minded','Caring','Risk-takers','Balanced','Reflective'];
+const ATL=['Communication','Social','Self-management','Research','Thinking'];
+const THEMES=['Who we are','Where we are in place and time','How we express ourselves','How the world works','How we organize ourselves','Sharing the planet'];
+const PCON=['Form','Function','Causation','Change','Connection','Perspective','Responsibility'];
+const SLT=['Direct service','Indirect service','Advocacy','Research'];
+const SAOUT=['Awareness','Challenge and new skills','Initiative','Collaboration','Perseverance','Ethics','Global value'];
+const stuProg=sid=>byId('yearGroups',byId('students',sid)?.ygId)?.programme||'';
+const svName=sid=>stuProg(sid)==='MYP'?'Service as Action':'Service learning';
+const SLSTAGE=['Investigation','Preparation','Action','Reflection','Demonstration'];
+const TERMS=['First term','Second term'];
+const BTYPES=['Positive','Concern','Incident'];
+const CATS=['Homework','Classwork','Exam','Project','Presentation','Quiz'];
+const LET=['A','B','C','D'];
+const ATT={P:'Present',A:'Absent',L:'Late',S:'Sports'};
+const SUBST={none:['Not submitted','p-no'],sub:['Submitted','p-ok'],late:['Late','p-late'],exc:['Excused','p-for']};
+const mypGrade=t=>t==null?null:t>=28?7:t>=24?6:t>=19?5:t>=15?4:t>=10?3:t>=6?2:t>=1?1:null;
+
+/* ---------- sample data (used only when the shared database is unavailable) ---------- */
+const SAMPLE=(()=>{
+ const yg=[{id:'yg1',name:'MYP 1',programme:'MYP'},{id:'yg2',name:'MYP 2',programme:'MYP'},{id:'yg3',name:'MYP 3',programme:'MYP'},{id:'yg4',name:'PYP Year 5',programme:'PYP'},{id:'yg5',name:'Early Years K2',programme:'EYP'}];
+ const names=['Aarav Mehta','Diya Kapoor','Kabir Rao','Meera Iyer','Rohan Bansal','Sara Thomas','Ishaan Verma','Tara Nair','Vihaan Gupta','Anaya Sethi','Arjun Pillai','Kiara Malhotra','Neel Joshi','Riya Chawla','Dev Saxena','Zoya Khan','Aditya Menon','Myra Das','Reyansh Arora','Avni Kulkarni','Shaurya Bhatt','Ira Sen','Yuvan Reddy','Navya Goel','Kiaan Shetty','Aadhya Jain','Vivaan Chopra','Saanvi Pandey'];
+ const students=names.map((n,i)=>{const [f,l]=n.split(' ');return{id:'s'+(i+1),first:f,last:l,ygId:yg[i<18?Math.floor(i/6):i<24?3:4].id,email:f.toLowerCase()+'.'+l.toLowerCase()+'@student.example.org',dob:'',notes:''}});
+ const inYg=y=>students.filter(s=>s.ygId===y).map(s=>s.id);
+ const classes=[
+  {id:'c1',name:'English (MYP 1)',subject:'English',group:'Language and literature',ygId:'yg1',teacher:'Ms Anita Rao',studentIds:inYg('yg1')},
+  {id:'c2',name:'Sciences (MYP 1)',subject:'Integrated sciences',group:'Sciences',ygId:'yg1',teacher:'Mr Vikram Shah',studentIds:inYg('yg1')},
+  {id:'c3',name:'I&S (MYP 1)',subject:'Individuals and societies',group:'Individuals and societies',ygId:'yg1',teacher:'Ms Leena Paul',studentIds:inYg('yg1')},
+  {id:'c4',name:'Mathematics (MYP 2)',subject:'Mathematics',group:'Mathematics',ygId:'yg2',teacher:'Mr Karan Bedi',studentIds:inYg('yg2')},
+  {id:'c5',name:'French Phase 2 (MYP 2)',subject:'French',group:'Language acquisition',ygId:'yg2',teacher:'Mme Claire Dubois',studentIds:inYg('yg2')},
+  {id:'c6',name:'Design (MYP 3)',subject:'Digital design',group:'Design',ygId:'yg3',teacher:'Mr Sameer Kohli',studentIds:inYg('yg3')},
+  {id:'c8',name:'Homeroom (Early Years K2)',subject:'Homeroom',group:'Sciences',ygId:'yg5',teacher:'Ms Renu Kapoor',studentIds:inYg('yg5')},
+  {id:'c7',name:'Homeroom (PYP Year 5)',subject:'Homeroom',group:'Sciences',ygId:'yg4',teacher:'Ms Priya Sharma',studentIds:inYg('yg4')}];
+ const t=new Date(),dd=n=>{const d=new Date(t);d.setDate(d.getDate()+n);return ymd(d)};
+ const units=[
+  {id:'u1',classId:'c1',title:'Language through time',start:dd(-21),weeks:8,status:'Current',keyConcept:'Creativity',related:'Purpose, Style',gc:'Orientation in space and time',gcExploration:'Epochs, eras and turning points',soi:'Creativity shapes how the style and purpose of language change through historical events and cultural contact.',qF:'Which English words come from other languages?',qC:'How do historical events change the way people communicate?',qD:'Is everyday creativity a bigger force in language change than major historical events?',objectives:['B','C','D'],atl:['Communication','Research','Thinking'],lp:['Inquirers','Communicators','Open-minded'],content:'Loan words, Old/Middle/Modern English samples, timelines, podcast scripting.',experiences:'Word-origin investigations; comparing text extracts across periods; drafting and recording a podcast episode.',reflPrior:'',reflDuring:'',reflAfter:''},
+  {id:'u2',classId:'c1',title:'Many voices, one story',start:dd(-120),weeks:8,status:'Completed',keyConcept:'Perspective',related:'Point of view, Character',gc:'Identities and relationships',gcExploration:'Identity formation',soi:'The perspective a story is told from shapes how readers understand identity.',qF:'What is a narrator?',qC:'How does point of view change meaning?',qD:'Can any narrator be fully reliable?',objectives:['A','C'],atl:['Thinking','Communication'],lp:['Thinkers','Reflective'],content:'',experiences:'',reflPrior:'',reflDuring:'',reflAfter:''},
+  {id:'u4',classId:'c7',title:'Forces and energy at work',start:dd(-28),weeks:6,status:'Current',theme:'How the world works',centralIdea:'Scientists use an investigative process to reach new understandings.',lines:'The properties of matter\nWays matter can be changed\nWhy people change matter',pcon:['Change','Perspective','Responsibility'],related:'Energy, Force',conceptNotes:'',qS:'Why do things fall to the ground?\nHow does energy change from one form to another?',qT:'How do forces create change?\nHow can we use energy responsibly?',atl:['Thinking','Research','Communication'],lp:['Knowledgeable','Thinkers','Principled'],lpNotes:'',content:'Students explore forces and forms of energy through hands-on investigations and design challenges.',action:'Energy-saving tips campaign for the school.',reflPrior:'',reflDuring:'',reflAfter:'',lessons:[{id:'l1',title:'Week 1: Tuning in',date:dd(-28),notes:'Provocation: what makes things move?',link:''},{id:'l2',title:'Week 2: Finding out',date:dd(-21),notes:'Push and pull stations.',link:''},{id:'l3',title:'Week 3: Sorting out',date:dd(-14),notes:'Fair test planning.',link:''}]},
+  {id:'u5',classId:'c8',title:'Celebrations around us',start:dd(-30),weeks:8,status:'Current',theme:'How we express ourselves',centralIdea:'People celebrate in different ways to show what matters to them.',lines:'Celebrations in our families\nHow celebrations bring people together',pcon:['Form','Connection'],related:'Tradition',conceptNotes:'',qS:'Why do we celebrate?',qT:'How are celebrations similar and different?',atl:['Social','Communication'],lp:['Caring','Open-minded'],lpNotes:'',content:'Children share family celebrations through stories, songs, art and role play.',action:'Class celebration day with families.',reflPrior:'',reflDuring:'',reflAfter:'',lessons:[{id:'l1',title:'Week 1: Our family celebrations',date:dd(-30),notes:'Show and tell.',link:''}]},
+  {id:'u3',classId:'c2',title:'Energy in everyday life',start:dd(-14),weeks:6,status:'Current',keyConcept:'Change',related:'Energy, Transformation',gc:'Globalization and sustainability',gcExploration:'Consumption and conservation',soi:'Energy changes form as it moves through systems, and our choices affect how sustainably it is used.',qF:'What forms can energy take?',qC:'How is energy transformed in a system?',qD:'Should every home be required to produce its own energy?',objectives:['A','B','C'],atl:['Research','Self-management'],lp:['Inquirers','Principled'],content:'',experiences:'',reflPrior:'',reflDuring:'',reflAfter:''}];
+ const tasks=[
+  {id:'t1',classId:'c1',unitId:'u1',title:'Tracing the evolution of English',type:'Formative',category:'Homework',due:dd(3)+'T13:10',desc:'Make a timeline of five words that entered English from other languages and explain where each came from.',criteria:['B','D'],released:false},
+  {id:'t2',classId:'c1',unitId:'u2',title:'Summative: voices that changed systems',type:'Summative',category:'Exam',due:dd(-18)+'T13:30',desc:'Write an analytical response comparing two narrators.',criteria:['A','B','C','D'],released:true},
+  {id:'t3',classId:'c2',unitId:'u3',title:'Energy audit of my home',type:'Summative',category:'Project',due:dd(10)+'T15:00',desc:'Investigate how energy is used in your home and propose two changes.',criteria:['A','B','C'],released:false},
+  {id:'t4',classId:'c1',unitId:'u1',title:'Podcast script draft',type:'Formative',category:'Classwork',due:dd(-2)+'T11:25',desc:'Draft the script for your podcast episode.',criteria:['C'],released:true}];
+ const subs=[];
+ inYg('yg1').forEach((s,i)=>{
+  subs.push({id:'t2_'+s,taskId:'t2',studentId:s,status:i===5?'none':i%3?'sub':'late',text:'',link:'',submittedAt:dd(-18),scores:{A:4+i%4,B:3+(i*2)%5,C:5+i%3,D:4+(i+1)%4},comment:'Good analysis; develop your use of evidence.'});
+  if(i<4)subs.push({id:'t4_'+s,taskId:'t4',studentId:s,status:'sub',text:'Draft attached.',link:'',submittedAt:dd(-2),scores:{C:5+i%3},comment:''});
+ });
+ tasks.forEach(t=>t.term='Second term');
+ const behaviour=[{id:'b1',studentId:'s2',date:dd(-4),type:'Positive',category:'Kindness',note:'Helped a new classmate find their way around the science lab.',by:'Mr Vikram Shah',classId:'c2',parentVisible:true},{id:'b2',studentId:'s5',date:dd(-2),type:'Concern',category:'Homework',note:'Third missed homework this month. Will check in on Monday.',by:'Ms Anita Rao',classId:'c1',parentVisible:false}];
+ const stream=[{id:'p1',classId:'c1',text:'Reminder: bring your podcast script drafts on Monday.',author:'Ms Anita Rao',at:dd(-1)+'T09:00:00'}];
+ students.forEach((s,i)=>{const pn=['Rakesh','Sunita','Amit','Pooja','Vivek','Neha'][i%6];s.parentName=pn+' '+s.last;s.parentEmail=pn.toLowerCase()+'.'+s.last.toLowerCase()+'@parent.example.org';s.parentPhone=''});
+ const announcements=[{id:'n1',title:'Winter break dates',body:'School closes on 24 December and reopens on 4 January. Winter assignments are posted in each class.',ygId:'',at:dd(-1)+'T10:00:00'},{id:'n2',title:'PYP Year 5 exhibition parent meeting',body:'Join us on Friday at 3 pm in the library to hear about this year\'s exhibition.',ygId:'yg4',at:dd(-3)+'T09:00:00'}];
+ const excusals=[{id:'e1',studentId:'s3',date:dd(2),days:1,reason:'Family wedding out of town.',status:'Pending',reply:'',at:dd(-1)+'T18:00:00'}];
+ const portfolio=[{id:'pf1',studentId:'s19',kind:'evidence',title:'My ramp experiment',date:dd(-10),classId:'c7',reflection:'The higher ramp made the car go further because it had more energy.',link:'',teacherComment:'Great use of the word energy!'},{id:'pf2',studentId:'s19',kind:'goal',title:'Ask one new question in every lesson',status:'In progress',reflection:''}];
+ const service=[{id:'sv1',studentId:'s19',title:'Reading buddies for Year 1',type:'Direct service',stage:'Action',start:dd(-20),hours:4,description:'Read with Year 1 students at lunch twice a week.',reflection:'',link:'',status:'Approved',teacherComment:''},{id:'sv2',studentId:'s1',title:'Paper recycling drive',type:'Advocacy',stage:'Preparation',start:dd(-3),hours:null,description:'Posters and collection boxes for each classroom.',reflection:'',link:'',status:'Proposed',teacherComment:''}];
+ return{yearGroups:yg,students,classes,units,tasks,subs,att:[],portfolio,service,termGrades:[],behaviour,stream,announcements,excusals,settings:[{id:'reports',published:{'Second term':true}}]};
+})();
+
+/* ---------- state ---------- */
+const COLLS=['yearGroups','students','classes','units','tasks','subs','att','portfolio','service','termGrades','behaviour','stream','announcements','excusals','settings'];
+const S={};COLLS.forEach(c=>S[c]=[]);
+let db=null,mode='loading',loadTimer=null,pendingRender=false;
+const V0={role:'admin',studentId:'',page:'dash',classId:'',tab:'overview',unitId:'',taskId:'',ygId:'',studentView:'',attDate:today(),attClass:'',repClass:'',repStudent:'',term:'Second term',gbView:'term'};
+let V=Object.assign({},V0,window.claude?.hot?.data||{});
+const go=p=>{Object.assign(V,p);render();window.scrollTo(0,0)};
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+const sname=s=>s?s.first+' '+s.last:'Unknown';
+const sortS=a=>a.slice().sort((x,y)=>(x.last+x.first).localeCompare(y.last+y.first));
+const cls=id=>byId('classes',id);
+const myClasses=()=>V.role==='student'?S.classes.filter(c=>(c.studentIds||[]).includes(V.studentId)):S.classes;
+const sub=(t,s)=>byId('subs',t+'_'+s);
+const isPYP=c=>['PYP','EYP'].includes(byId('yearGroups',c?.ygId)?.programme);
+
+async function save(c,o){
+ const i=S[c].findIndex(x=>x.id===o.id);if(i>=0)S[c][i]=o;else S[c].push(o);
+ render();
+ if(db&&mode==='live'){try{await db.collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o)))}catch(e){toast(e?.code==='invalid_argument'?'You can view but not change this data.':'Could not save: '+(e?.code||'error'))}}
+ else toast('Saved for this session only (sample mode)');
+}
+async function remove(c,id){
+ S[c]=S[c].filter(x=>x.id!==id);render();
+ if(db&&mode==='live'){try{await db.collection(c).doc(id).delete()}catch(e){toast('Could not delete: '+(e?.code||'error'))}}
+}
+
+/* ---------- modal form ---------- */
+let dlgSave=null;
+function openForm(title,fields,vals,onSave,extraBtn){
+ const f=$('dform');
+ f.innerHTML='<h2>'+E(title)+'</h2>'+fields.map(fl=>{
+  const v=vals[fl.k]??'',id='f_'+fl.k;
+  let inp;
+  if(fl.t==='area')inp='<textarea id="'+id+'">'+E(v)+'</textarea>';
+  else if(fl.t==='sel')inp='<select id="'+id+'">'+fl.o.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return'<option value="'+E(val)+'"'+(String(val)===String(v)?' selected':'')+'>'+E(lab)+'</option>'}).join('')+'</select>';
+  else if(fl.t==='multi')inp='<div class="checks" id="'+id+'">'+fl.o.map(o=>{const[val,lab]=Array.isArray(o)?o:[o,o];return'<label><input type="checkbox" value="'+E(val)+'"'+((v||[]).includes(val)?' checked':'')+'> '+E(lab)+'</label>'}).join('')+'</div>';
+  else inp='<input id="'+id+'" type="'+(fl.t||'text')+'" value="'+E(v)+'"'+(fl.req?' required':'')+'>';
+  return (fl.t==='multi'?'<label>'+E(fl.l)+'</label>':'<label for="'+id+'">'+E(fl.l)+'</label>')+inp+(fl.h?'<div class="mute">'+E(fl.h)+'</div>':'');
+ }).join('')+'<div class="dfoot">'+(extraBtn?'<button type="button" class="ghost" id="dextra" style="margin-right:auto;color:var(--bad)">'+E(extraBtn.l)+'</button>':'')+'<button type="button" class="ghost" id="dcancel">Cancel</button><button type="submit" class="acc">Save</button></div>';
+ dlgSave=()=>{const out={};fields.forEach(fl=>{const el=$('f_'+fl.k);out[fl.k]=fl.t==='multi'?[...el.querySelectorAll('input:checked')].map(x=>x.value):fl.t==='number'?(el.value===''?null:Number(el.value)):el.value.trim()});onSave(out)};
+ $('dcancel').onclick=()=>$('dlg').close();
+ if(extraBtn)$('dextra').onclick=()=>{$('dlg').close();extraBtn.f()};
+ $('dlg').showModal();
+}
+$('dform').addEventListener('submit',e=>{e.preventDefault();if(dlgSave)dlgSave();$('dlg').close()});
+$('dlg').addEventListener('close',()=>{if(pendingRender)render()});
+
+/* ---------- forms ---------- */
+const ygOpts=()=>S.yearGroups.map(y=>[y.id,y.name]);
+function studentForm(s){
+ s=s||{id:uid(),first:'',last:'',ygId:S.yearGroups[0]?.id||'',email:'',dob:'',notes:''};
+ openForm(s.first?'Edit student':'Add student',[{k:'first',l:'First name',req:1},{k:'last',l:'Last name',req:1},{k:'ygId',l:'Year group',t:'sel',o:ygOpts()},{k:'email',l:'Email',t:'email'},{k:'dob',l:'Date of birth',t:'date'},{k:'parentName',l:'Parent or guardian name'},{k:'parentEmail',l:'Parent email',t:'email'},{k:'parentPhone',l:'Parent phone'},{k:'notes',l:'Notes',t:'area'}],s,v=>save('students',{...s,...v}),
+  byId('students',s.id)?{l:'Delete student',f:()=>confirmBox('Delete '+sname(s)+'? Their submissions stay in the records.',()=>remove('students',s.id))}:null);
+}
+function ygForm(y){
+ y=y||{id:uid(),name:'',programme:'MYP'};
+ openForm(y.name?'Edit year group':'Add year group',[{k:'name',l:'Name',req:1,h:'For example MYP 4 or PYP Year 3'},{k:'programme',l:'Programme',t:'sel',o:[['EYP','Early years (PYP)'],['PYP','PYP'],['MYP','MYP'],['DP','DP']]}],y,v=>save('yearGroups',{...y,...v}));
+}
+function classForm(c){
+ c=c||{id:uid(),name:'',subject:'',group:GROUPS[0],ygId:S.yearGroups[0]?.id||'',teacher:'',studentIds:[]};
+ const isNew=!byId('classes',c.id);
+ openForm(isNew?'Add class':'Edit class',[{k:'name',l:'Class name',req:1},{k:'subject',l:'Subject'},{k:'group',l:'MYP subject group (sets the assessment criteria)',t:'sel',o:GROUPS},{k:'ygId',l:'Year group',t:'sel',o:ygOpts()},{k:'teacher',l:'Teacher(s)'}],c,v=>{
+  const o={...c,...v};if(isNew)o.studentIds=S.students.filter(s=>s.ygId===o.ygId).map(s=>s.id);save('classes',o);if(isNew)go({page:'class',classId:o.id,tab:'overview'});
+ },isNew?null:{l:'Delete class',f:()=>confirmBox('Delete '+c.name+'? Its units and tasks will no longer be linked to a class.',()=>{remove('classes',c.id);go({page:'classes'})})});
+}
+function membersForm(c){
+ openForm('Class members',[{k:'studentIds',l:'Students in this class',t:'multi',o:sortS(S.students).map(s=>[s.id,sname(s)+' · '+(byId('yearGroups',s.ygId)?.name||'')])}],c,v=>save('classes',{...c,...v}));
+}
+function unitForm(u,classId){
+ u=u||{id:uid(),classId,title:'',start:today(),weeks:6,status:'Draft',keyConcept:'',related:'',gc:'',gcExploration:'',soi:'',qF:'',qC:'',qD:'',objectives:[],atl:[],lp:[],content:'',experiences:'',reflPrior:'',reflDuring:'',reflAfter:''};
+ const c=cls(u.classId),crit=CRIT[c?.group]||CRIT[GROUPS[0]];
+ if(isPYP(c)){
+  openForm(byId('units',u.id)?'Edit unit of inquiry':'New unit of inquiry',[
+   {k:'title',l:'Unit title',req:1},{k:'start',l:'Start date',t:'date'},{k:'weeks',l:'Duration (weeks)',t:'number'},{k:'status',l:'Status',t:'sel',o:['Draft','Current','Completed','Archived']},
+   {k:'theme',l:'Transdisciplinary theme',t:'sel',o:['',...THEMES]},{k:'centralIdea',l:'Central idea',t:'area'},{k:'lines',l:'Lines of inquiry (one per line)',t:'area'},
+   {k:'pcon',l:'Specified concepts',t:'multi',o:PCON},{k:'related',l:'Related concepts'},{k:'conceptNotes',l:'How the concepts connect across subjects',t:'area'},
+   {k:'qS',l:'Student questions (one per line)',t:'area'},{k:'qT',l:'Teacher questions (one per line)',t:'area'},
+   {k:'atl',l:'ATL skill categories',t:'multi',o:ATL},{k:'lp',l:'Learner profile attributes',t:'multi',o:LP},{k:'lpNotes',l:'How students will develop these attributes',t:'area'},
+   {k:'content',l:'Unit description',t:'area'},{k:'action',l:'Student action ideas',t:'area'},
+   {k:'reflPrior',l:'Reflection: before the unit',t:'area'},{k:'reflDuring',l:'Reflection: during the unit',t:'area'},{k:'reflAfter',l:'Reflection: after the unit',t:'area'}],u,v=>save('units',{...u,...v}),
+   byId('units',u.id)?{l:'Delete unit',f:()=>confirmBox('Delete the unit "'+u.title+'"?',()=>{remove('units',u.id);go({page:'class',tab:'units'})})}:null);
+  return;
+ }
+ openForm(byId('units',u.id)?'Edit unit plan':'New unit plan',[
+  {k:'title',l:'Unit title',req:1},{k:'start',l:'Start date',t:'date'},{k:'weeks',l:'Duration (weeks)',t:'number'},{k:'status',l:'Status',t:'sel',o:['Draft','Current','Completed','Archived']},
+  {k:'keyConcept',l:'Key concept',t:'sel',o:['',...KEYC]},{k:'related',l:'Related concepts'},{k:'gc',l:'Global context',t:'sel',o:['',...GC]},{k:'gcExploration',l:'Global context exploration'},
+  {k:'soi',l:'Statement of inquiry',t:'area'},{k:'qF',l:'Factual questions',t:'area'},{k:'qC',l:'Conceptual questions',t:'area'},{k:'qD',l:'Debatable questions',t:'area'},
+  {k:'objectives',l:'Objectives / criteria addressed',t:'multi',o:LET.map((L,i)=>[L,L+': '+crit[i]])},{k:'atl',l:'ATL skill categories',t:'multi',o:ATL},{k:'lp',l:'Learner profile attributes',t:'multi',o:LP},
+  {k:'content',l:'Content (topics, knowledge, skills)',t:'area'},{k:'experiences',l:'Learning experiences and teaching strategies',t:'area'},
+  {k:'reflPrior',l:'Reflection: before the unit',t:'area'},{k:'reflDuring',l:'Reflection: during the unit',t:'area'},{k:'reflAfter',l:'Reflection: after the unit',t:'area'}],u,v=>save('units',{...u,...v}),
+  byId('units',u.id)?{l:'Delete unit',f:()=>confirmBox('Delete the unit plan "'+u.title+'"?',()=>{remove('units',u.id);go({page:'class',tab:'units'})})}:null);
+}
+function lessonForm(u,l){
+ const isNew=!l;l=l||{id:uid(),title:'',date:today(),notes:'',link:''};
+ openForm(isNew?'Add lesson':'Edit lesson',[{k:'title',l:'Lesson or week title',req:1,h:'For example Week 2: Finding out'},{k:'date',l:'Date',t:'date'},{k:'notes',l:'Learning experience and resources',t:'area'},{k:'link',l:'Resource link (https://…)',t:'url'}],l,v=>{
+  if(v.link&&!safeUrl(v.link)){toast('Links must start with https://');return}
+  const ls=(u.lessons||[]).filter(x=>x.id!==l.id).concat([{...l,...v}]).sort((a,b)=>(a.date||'').localeCompare(b.date||''));save('units',{...u,lessons:ls})},
+  isNew?null:{l:'Delete lesson',f:()=>save('units',{...u,lessons:(u.lessons||[]).filter(x=>x.id!==l.id)})});
+}
+function taskForm(t,classId){
+ t=t||{id:uid(),classId,unitId:'',term:V.term,title:'',type:'Formative',category:'Homework',due:today()+'T15:00',desc:'',criteria:[],released:false};
+ const c=cls(t.classId),crit=CRIT[c?.group]||CRIT[GROUPS[0]];
+ openForm(byId('tasks',t.id)?'Edit task':'New task',[
+  {k:'title',l:'Task title',req:1},{k:'term',l:'Term',t:'sel',o:TERMS},{k:'type',l:'Assessment type',t:'sel',o:['Formative','Summative']},{k:'category',l:'Category',t:'sel',o:CATS},{k:'due',l:'Due',t:'datetime-local'},
+  {k:'unitId',l:'Linked unit',t:'sel',o:[['','None'],...S.units.filter(u=>u.classId===t.classId).map(u=>[u.id,u.title])]},
+  ...(isPYP(c)?[]:[{k:'criteria',l:'Criteria assessed',t:'multi',o:LET.map((L,i)=>[L,L+': '+crit[i]])}]),{k:'desc',l:'Instructions for students',t:'area'},
+  {k:'released',l:'Show results to students',t:'sel',o:[['false','Hidden'],['true','Visible']]}],{...t,released:String(t.released)},v=>save('tasks',{...t,...v,released:v.released==='true'}),
+  byId('tasks',t.id)?{l:'Delete task',f:()=>confirmBox('Delete the task "'+t.title+'" and hide its submissions?',()=>{remove('tasks',t.id);go({page:'class',tab:'tasks'})})}:null);
+}
+function confirmBox(msg,yes){
+ const f=$('dform');f.innerHTML='<h2>Are you sure?</h2><p>'+E(msg)+'</p><div class="dfoot"><button type="button" class="ghost" id="dcancel">Cancel</button><button type="submit" class="acc">Delete</button></div>';
+ dlgSave=yes;$('dcancel').onclick=()=>$('dlg').close();$('dlg').showModal();
+}
+
+/* ---------- shared bits ---------- */
+const pill=(t,c)=>'<span class="pill '+c+'">'+E(t)+'</span>';
+const typePill=t=>pill(t.type,t.type==='Summative'?'p-sum':'p-for');
+function dateBox(s){const d=pd(s);return'<div class="date">'+(d?MON[d.getMonth()]+'<b>'+d.getDate()+'</b>':'—')+'</div>'}
+function taskItem(t,showClass){
+ const c=cls(t.classId),n=(c?.studentIds||[]).filter(s=>{const x=sub(t.id,s);return x&&(x.status==='sub'||x.status==='late')}).length;
+ let right=V.role==='student'?(()=>{const x=sub(t.id,V.studentId);const st=SUBST[x?.status||'none'];return pill(st[0],st[1])})():'<span class="mute">'+n+'/'+(c?.studentIds||[]).length+' handed in</span>';
+ return'<button class="item" data-a="task" data-id="'+E(t.id)+'">'+dateBox(t.due)+'<div class="grow"><b>'+E(t.title)+'</b><div class="row" style="margin-top:4px">'+typePill(t)+' <span class="mute">'+E(t.category)+(showClass&&c?' · '+E(c.name):'')+'</span></div></div>'+right+'</button>';
+}
+function critScores(classObj,studentId,term){
+ const crit=CRIT[classObj.group]||CRIT[GROUPS[0]];
+ const ts=S.tasks.filter(t=>t.classId===classObj.id&&t.type==='Summative'&&(!term||(t.term||TERMS[TERMS.length-1])===term)).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ const tg=term?byId('termGrades',classObj.id+'_'+term.replace(/\W/g,'')+'_'+studentId):null;
+ const out={},sug={};let total=0,complete=true;
+ LET.forEach(L=>{const vals=ts.filter(t=>(t.criteria||[]).includes(L)).map(t=>sub(t.id,studentId)?.scores?.[L]).filter(v=>v!=null&&v!=='');
+  if(vals.length){const sorted=vals.map(Number).sort((a,b)=>a-b),med=sorted[Math.floor((sorted.length-1)/2)],last=Number(vals[vals.length-1]);sug[L]=Math.round((med+last)/2)}else sug[L]=null;
+  const set=tg?.levels?.[L];out[L]=(set!=null&&set!=='')?(set==='NA'?null:Number(set)):sug[L];
+  if(out[L]==null)complete=false;else total+=out[L]});
+ return{crit,levels:out,sug,tg,total:complete?total:null,grade:complete?mypGrade(total):null};
+}
+
+/* ---------- views ---------- */
+const VIEWS={};
+VIEWS.dash=()=>{
+ if(V.role==='student')return studentDash();
+ if(V.role==='parent')return parentDash();
+ const up=S.tasks.filter(t=>(t.due||'')>=today()).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6);
+ const todays=S.att.filter(a=>a.date===today());let p=0,ab=0,l=0;todays.forEach(a=>Object.values(a.marks||{}).forEach(m=>{if(m==='A')ab++;else if(m==='L')l++;else p++}));
+ const toMark=S.tasks.filter(t=>t.type==='Summative'&&(t.due||'')<today()).map(t=>{const c=cls(t.classId);const left=(c?.studentIds||[]).filter(s=>{const x=sub(t.id,s);return !(x&&x.scores&&(t.criteria||[]).every(L=>x.scores[L]!=null&&x.scores[L]!==''))}).length;return{t,left}}).filter(x=>x.left);
+ return'<div class="top"><div><div class="crumb">'+E(fmtD(today()))+'</div><h1>Good day, staff room</h1></div><div class="row"><button class="ghost" data-a="newstudent">Add student</button><button class="acc" data-a="newclass">New class</button></div></div>'
+ +'<div class="stats">'+[[S.students.length,'Students'],[S.classes.length,'Classes'],[S.units.filter(u=>u.status==='Current').length,'Units running'],[up.length,'Tasks coming up'],[todays.length?p+' / '+ab:'—','Present / absent today']].map(([b,s])=>'<div class="stat"><b>'+E(b)+'</b><span>'+E(s)+'</span></div>').join('')+'</div>'
+ +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div class="card"><h2>Upcoming tasks</h2><div class="list" style="margin-top:12px">'+(up.map(t=>taskItem(t,true)).join('')||'<div class="empty">No tasks due yet.</div>')+'</div></div>'
+ +'<div class="card"><h2>Waiting to be marked</h2><div class="list" style="margin-top:12px">'+(toMark.map(({t,left})=>'<button class="item" data-a="task" data-id="'+E(t.id)+'">'+dateBox(t.due)+'<div class="grow"><b>'+E(t.title)+'</b><div class="mute">'+E(cls(t.classId)?.name||'')+'</div></div><span class="pill p-late">'+left+' to mark</span></button>').join('')||'<div class="empty">All summative work is marked.</div>')+'</div></div></div>';
+};
+function studentDash(){
+ const s=byId('students',V.studentId);if(!s)return'<div class="card empty">Pick a student under "Viewing as".</div>';
+ const cl=myClasses(),ids=cl.map(c=>c.id),ts=S.tasks.filter(t=>ids.includes(t.classId));
+ const due=ts.filter(t=>(t.due||'')>=today()).sort((a,b)=>a.due.localeCompare(b.due));
+ const back=ts.filter(t=>t.released&&sub(t.id,s.id)?.scores).slice(-5);
+ return'<div class="top"><div><div class="crumb">'+E(byId('yearGroups',s.ygId)?.name||'')+'</div><h1>Hi '+E(s.first)+'</h1></div></div>'
+ +'<div class="stats">'+[[cl.length,'My classes'],[due.length,'Tasks due'],[back.length,'Marked work back']].map(([b,x])=>'<div class="stat"><b>'+b+'</b><span>'+x+'</span></div>').join('')+'</div>'
+ +'<div class="card"><h2>Due next</h2><div class="list" style="margin-top:12px">'+(due.map(t=>taskItem(t,true)).join('')||'<div class="empty">Nothing due. Enjoy the break.</div>')+'</div></div>'
+ +'<div class="card"><h2>Feedback you can see</h2><div class="list" style="margin-top:12px">'+(back.map(t=>taskItem(t,true)).join('')||'<div class="empty">No marked work released yet.</div>')+'</div></div>';
+}
+VIEWS.classes=()=>{
+ const cl=myClasses();
+ return'<div class="top"><h1>'+(V.role==='student'?'My classes':'Classes')+'</h1>'+(V.role!=='student'?'<button class="acc" data-a="newclass">New class</button>':'')+'</div><div class="grid">'+(cl.map(c=>'<button class="tile" data-a="class" data-id="'+E(c.id)+'"><h3>'+E(c.name)+'</h3><p>'+E(c.group)+'</p><p>'+E(c.teacher||'No teacher set')+' · '+(c.studentIds||[]).length+' students</p></button>').join('')||'<div class="card empty">No classes yet.</div>')+'</div>';
+};
+VIEWS.class=()=>{
+ const c=cls(V.classId);if(!c)return'<div class="card empty">This class no longer exists.</div>';
+ const stu=V.role==='student';
+ const tabs=stu?[['overview','Overview'],['stream','Stream'],['units','Units'],['tasks','Tasks'],['grades','My grades']]:[['overview','Overview'],['stream','Stream'],['units','Units'],['tasks','Tasks'],...(isPYP(c)?[]:[['gradebook','Gradebook']]),['attendance','Attendance'],['members','Members']];
+ if(!tabs.some(t=>t[0]===V.tab))V.tab='overview';
+ const head='<div class="crumb"><button data-a="nav" data-p="classes">'+(stu?'My classes':'Classes')+'</button></div><div class="top"><div><h1>'+E(c.name)+'</h1><div class="mute">'+E(c.group)+' · '+E(c.subject)+' · '+E(c.teacher)+'</div></div>'+(stu?'':'<div class="row"><button class="ghost" data-a="editclass">Class settings</button><button class="acc" data-a="newtask">New task</button></div>')+'</div>'
+ +'<div class="tabs" role="tablist">'+tabs.map(([k,l])=>'<button role="tab" aria-selected="'+(V.tab===k)+'" class="'+(V.tab===k?'on':'')+'" data-a="tab" data-t="'+k+'">'+l+'</button>').join('')+'</div>';
+ return head+CTAB[V.tab](c);
+};
+const CTAB={};
+CTAB.overview=c=>{
+ const ts=S.tasks.filter(t=>t.classId===c.id),up=ts.filter(t=>(t.due||'')>=today()).sort((a,b)=>a.due.localeCompare(b.due));
+ const cur=S.units.filter(u=>u.classId===c.id&&u.status==='Current');
+ const crit=CRIT[c.group]||[];
+ return'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="card"><h2>Coming up</h2><div class="list" style="margin-top:12px">'+(up.map(t=>taskItem(t)).join('')||'<div class="empty">Nothing scheduled.</div>')+'</div></div>'
+ +'<div class="card"><h2>Current unit</h2>'+(cur.map(u=>'<button class="item" style="margin-top:12px" data-a="unit" data-id="'+E(u.id)+'"><div class="grow"><b>'+E(u.title)+'</b><div class="mute">'+E(isPYP(c)?u.theme:u.keyConcept+' · '+u.gc)+'</div></div></button>').join('')||'<div class="empty">No current unit.</div>')
+ +(isPYP(c)?'':'<div class="sec"><h3>Assessment criteria</h3>'+crit.map((x,i)=>'<div><b>'+LET[i]+'</b> '+E(x)+' <span class="mute">(0–8)</span></div>').join('')+'</div>')+'</div></div>';
+};
+CTAB.units=c=>{
+ const us=S.units.filter(u=>u.classId===c.id&&(V.role!=='student'||u.status!=='Draft')).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+ return(V.role!=='student'?'<div class="row" style="margin-bottom:14px"><button class="acc" data-a="newunit">New unit plan</button></div>':'')+'<div class="grid">'+(us.map(u=>{const s=pd(u.start),wk=s?Math.max(0,Math.min(u.weeks||0,Math.ceil((new Date()-s)/6048e5))):0;
+  return'<button class="tile" data-a="unit" data-id="'+E(u.id)+'"><div class="row" style="justify-content:space-between">'+pill(u.status,u.status==='Current'?'p-sum':u.status==='Completed'?'p-ok':'p-no')+'<span class="mute">'+(u.status==='Current'?wk+'/':'')+E(u.weeks)+' weeks</span></div><h3 style="margin-top:10px">'+E(u.title)+'</h3><p>Starts '+E(fmtD(u.start))+'</p><p>'+S.tasks.filter(t=>t.unitId===u.id).length+' tasks</p></button>'}).join('')||'<div class="card empty">No unit plans yet.</div>')+'</div>';
+};
+CTAB.tasks=c=>{
+ const ts=S.tasks.filter(t=>t.classId===c.id).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ const up=ts.filter(t=>(t.due||'')>=today()),past=ts.filter(t=>(t.due||'')<today()).reverse();
+ let stats='';
+ if(V.role==='student'){const n={sub:0,late:0,pend:0,done:0};ts.forEach(t=>{const x=sub(t.id,V.studentId);if(t.released&&x?.scores)n.done++;else if(x?.status==='sub')n.sub++;else if(x?.status==='late')n.late++;else if((t.due||'')>=today())n.pend++});
+  stats='<div class="stats">'+[[n.sub,'Submitted'],[n.late,'Late'],[n.pend,'Pending'],[n.done,'Marked']].map(([b,l])=>'<div class="stat"><b>'+b+'</b><span>'+l+'</span></div>').join('')+'</div>'}
+ return stats+'<div class="card"><h2>Upcoming</h2><div class="list" style="margin-top:12px">'+(up.map(t=>taskItem(t)).join('')||'<div class="empty">None.</div>')+'</div></div><div class="card"><h2>Past</h2><div class="list" style="margin-top:12px">'+(past.map(t=>taskItem(t)).join('')||'<div class="empty">None.</div>')+'</div></div>';
+};
+const termSel=()=>'<div class="row" style="margin-bottom:14px"><select id="termsel" style="width:auto" aria-label="Term">'+TERMS.map(t=>'<option'+(t===V.term?' selected':'')+'>'+t+'</option>').join('')+'</select>';
+CTAB.gradebook=c=>termSel()+'<button class="'+(V.gbView==='term'?'':'ghost')+' sm" data-a="gbv" data-v="term">Term grades</button><button class="'+(V.gbView==='tasks'?'':'ghost')+' sm" data-a="gbv" data-v="tasks">Task grades</button></div>'+(V.gbView==='term'?termGradesView(c):taskGradesView(c));
+function termGradesView(c){
+ const st=sortS(S.students.filter(s=>(c.studentIds||[]).includes(s.id)));
+ if(!st.length)return'<div class="card empty">No students in this class yet.</div>';
+ return'<p class="mute">Choose each student\'s best-fit level per criterion for '+E(V.term)+'. The suggested level from summative tasks is outlined. Changes save as you click.</p>'+st.map(s=>{const r=critScores(c,s.id,V.term),k=E(s.id);
+  return'<div class="card"><div class="row" style="justify-content:space-between"><h3>'+E(sname(s))+'</h3><span>Sum '+(r.total??'–')+' · Final grade <span class="grade">'+(r.grade??'–')+'</span></span></div>'
+  +LET.map((L,i)=>'<div style="margin-top:10px"><div class="mute">'+L+': '+E(r.crit[i])+'</div><div class="att" style="flex-wrap:wrap">'+['NA',0,1,2,3,4,5,6,7,8].map(n=>{const cur=r.tg?.levels?.[L],on=cur!=null&&cur!==''&&String(cur)===String(n),sg=(cur==null||cur==='')&&r.sug[L]===n;return'<button class="'+(on?'on P':'')+'" style="'+(sg?'outline:2px dashed var(--acc);':'')+'" data-a="tg" data-s="'+k+'" data-l="'+L+'" data-n="'+n+'" aria-pressed="'+on+'">'+(n==='NA'?'N/A':n)+'</button>'}).join('')+'</div></div>').join('')
+  +'<label for="tgc_'+k+'">Report comment</label><textarea id="tgc_'+k+'" data-tgc="'+k+'">'+E(r.tg?.comment||'')+'</textarea></div>'}).join('');
+}
+function taskGradesView(c){
+ const ts=S.tasks.filter(t=>t.classId===c.id&&t.type==='Summative'&&(t.term||TERMS[TERMS.length-1])===V.term).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ const st=sortS(S.students.filter(s=>(c.studentIds||[]).includes(s.id)));
+ if(!st.length)return'<div class="card empty">No students in this class yet.</div>';
+ return'<div class="card"><p class="mute" style="margin-top:0">Summative levels per criterion (0–8). The suggested level blends the median and the most recent score; the MYP grade (1–7) uses the standard boundaries on the total out of 32.</p><div class="scroll"><table><thead><tr><th>Student</th>'+ts.map(t=>'<th>'+E(t.title)+'<br><span class="mute">'+E(fmtD(t.due))+'</span></th>').join('')+LET.map(L=>'<th>'+L+'</th>').join('')+'<th>Total</th><th>Grade</th></tr></thead><tbody>'
+ +st.map(s=>{const r=critScores(c,s.id,V.term);return'<tr><td><b>'+E(sname(s))+'</b></td>'+ts.map(t=>{const x=sub(t.id,s.id);return'<td>'+((t.criteria||[]).map(L=>L+':'+(x?.scores?.[L]??'–')).join(' '))+'</td>'}).join('')+LET.map(L=>'<td><b>'+(r.levels[L]??'–')+'</b></td>').join('')+'<td>'+(r.total??'–')+'</td><td class="grade">'+(r.grade??'–')+'</td></tr>'}).join('')+'</tbody></table></div></div>';
+}
+CTAB.attendance=c=>attendanceView(c);
+CTAB.members=c=>{
+ const st=sortS(S.students.filter(s=>(c.studentIds||[]).includes(s.id)));
+ return'<div class="row" style="margin-bottom:14px"><button class="acc" data-a="members">Add or remove students</button></div><div class="card"><table class="stack"><thead><tr><th>Name</th><th>Year group</th><th>Email</th></tr></thead><tbody>'+(st.map(s=>'<tr><td><button class="ghost sm" data-a="student" data-id="'+E(s.id)+'">'+E(sname(s))+'</button></td><td>'+E(byId('yearGroups',s.ygId)?.name)+'</td><td>'+E(s.email)+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">No students.</td></tr>')+'</tbody></table></div>';
+};
+CTAB.grades=c=>{
+ const ts=S.tasks.filter(t=>t.classId===c.id&&t.released).sort((a,b)=>(a.due||'').localeCompare(b.due||''));
+ return'<div class="card"><table class="stack"><thead><tr><th>Task</th><th>Type</th><th>Levels</th><th>Feedback</th></tr></thead><tbody>'+(ts.map(t=>{const x=sub(t.id,V.studentId);return'<tr><td>'+E(t.title)+'</td><td>'+E(t.type)+'</td><td>'+(t.criteria||[]).map(L=>L+': '+E(x?.scores?.[L]??'–')).join(', ')+'</td><td>'+E(x?.comment||'')+'</td></tr>'}).join('')||'<tr><td colspan="4" class="empty">No results released yet.</td></tr>')+'</tbody></table></div>';
+};
+VIEWS.unit=()=>{
+ const u=byId('units',V.unitId);if(!u)return'<div class="card empty">Unit not found.</div>';
+ const c=cls(u.classId),crit=CRIT[c?.group]||CRIT[GROUPS[0]],ts=S.tasks.filter(t=>t.unitId===u.id);
+ const sec=(h,b)=>b?'<div class="sec"><h3>'+h+'</h3>'+b+'</div>':'';
+ const p=t=>t?'<p>'+E(t)+'</p>':'';
+ const chips=a=>(a&&a.length)?'<div class="chips">'+a.map(x=>'<span class="chip">'+E(x)+'</span>').join('')+'</div>':'';
+ const lines=t=>t?'<ul>'+t.split('\n').filter(x=>x.trim()).map(x=>'<li>'+E(x)+'</li>').join('')+'</ul>':'';
+ const staff=V.role!=='student';
+ const lessons='<div class="card"><div class="row" style="justify-content:space-between"><h2>Lessons</h2>'+(staff?'<button class="ghost sm" data-a="newlesson">Add lesson</button>':'')+'</div><div class="list" style="margin-top:12px">'+((u.lessons||[]).map(l=>{const lk=safeUrl(l.link);return'<div class="item">'+dateBox(l.date)+'<div class="grow"><b>'+E(l.title)+'</b>'+(l.notes?'<div class="mute" style="white-space:pre-wrap">'+E(l.notes)+'</div>':'')+(lk?'<a href="'+E(lk)+'" target="_blank" rel="noopener">Open resource</a>':'')+'</div>'+(staff?'<button class="ghost sm" data-a="editlesson" data-id="'+E(l.id)+'">Edit</button>':'')+'</div>'}).join('')||'<div class="empty">No lessons yet.</div>')+'</div></div>';
+ const head='<div class="crumb"><button data-a="class" data-id="'+E(c?.id)+'">'+E(c?.name)+'</button> · Units</div><div class="top"><div><h1>'+E(u.title)+'</h1><div class="row" style="margin-top:8px">'+pill(u.status,'p-sum')+'<span class="mute">Starts '+E(fmtD(u.start))+' · '+E(u.weeks)+' weeks</span></div></div>'+(staff?'<div class="row"><button class="ghost" data-a="editunit">Edit plan</button><button class="acc" data-a="newtask">Add task</button></div>':'')+'</div>';
+ const refl=staff?'<div class="card"><h2>Reflection</h2>'+(sec('Before the unit',p(u.reflPrior))+sec('During the unit',p(u.reflDuring))+sec('After the unit',p(u.reflAfter))||'<p class="mute">No reflections yet. Use Edit plan to add them.</p>')+'</div>':'';
+ if(isPYP(c))return head+'<div class="card"><h2>Inquiry</h2>'+sec('Transdisciplinary theme',p(u.theme))+sec('Central idea',p(u.centralIdea))+sec('Lines of inquiry',lines(u.lines))+sec('Specified concepts',chips(u.pcon))+sec('Related concepts',p(u.related))+sec('Concept connections',p(u.conceptNotes))+sec('Student questions',lines(u.qS))+sec('Teacher questions',lines(u.qT))+'</div>'
+  +'<div class="card"><h2>Learner and skills</h2>'+sec('Description',p(u.content))+sec('Learner profile',chips(u.lp)+p(u.lpNotes))+sec('ATL skills',chips(u.atl))+sec('Student action',p(u.action))+'</div>'+lessons
+  +'<div class="card"><h2>Tasks</h2><div class="list" style="margin-top:12px">'+(ts.map(t=>taskItem(t)).join('')||'<div class="empty">No tasks linked to this unit.</div>')+'</div></div>'+refl;
+ return head
+ +'<div class="card"><h2>Inquiry</h2>'+sec('Key concept',p(u.keyConcept))+sec('Related concepts',p(u.related))+sec('Global context',p(u.gc+(u.gcExploration?' — '+u.gcExploration:'')))+sec('Statement of inquiry',p(u.soi))+sec('Factual questions',p(u.qF))+sec('Conceptual questions',p(u.qC))+sec('Debatable questions',p(u.qD))+'</div>'
+ +'<div class="card"><h2>Curriculum and skills</h2>'+sec('Objectives',(u.objectives||[]).map(L=>'<div><b>'+L+'</b> '+E(crit[LET.indexOf(L)])+'</div>').join(''))+sec('ATL skills',chips(u.atl))+sec('Learner profile',chips(u.lp))+sec('Content',p(u.content))+sec('Learning experiences',p(u.experiences))+'</div>'
+ +lessons+'<div class="card"><h2>Assessment</h2><div class="list" style="margin-top:12px">'+(ts.map(t=>taskItem(t)).join('')||'<div class="empty">No tasks linked to this unit.</div>')+'</div></div>'+refl;
+};
+VIEWS.task=()=>{
+ const t=byId('tasks',V.taskId);if(!t)return'<div class="card empty">Task not found.</div>';
+ const c=cls(t.classId),u=byId('units',t.unitId),crit=CRIT[c?.group]||CRIT[GROUPS[0]];
+ const d=pd(t.due),time=(t.due||'').slice(11,16);
+ let h='<div class="crumb"><button data-a="class" data-id="'+E(c?.id)+'">'+E(c?.name)+'</button> · Tasks</div><div class="top"><div><h1>'+E(t.title)+'</h1><div class="row" style="margin-top:8px">'+typePill(t)+'<span class="mute">'+E(t.category)+' · due '+E(fmtD(t.due))+(time?' at '+E(time):'')+'</span>'+(u?'<button class="ghost sm" data-a="unit" data-id="'+E(u.id)+'">Unit: '+E(u.title)+'</button>':'')+'</div></div>'+(V.role!=='student'?'<div class="row"><button class="ghost" data-a="edittask">Edit task</button><button class="'+(t.released?'ghost':'acc')+'" data-a="release">'+(t.released?'Hide results':'Release results')+'</button></div>':'')+'</div>'
+ +'<div class="card"><h2>Instructions</h2><p style="white-space:pre-wrap">'+E(t.desc||'No instructions.')+'</p><div class="sec"><h3>Criteria assessed</h3>'+(t.criteria||[]).map(L=>'<div><b>'+L+'</b> '+E(crit[LET.indexOf(L)])+'</div>').join('')+'</div></div>';
+ if(V.role==='student'){
+  const x=sub(t.id,V.studentId)||{},st=SUBST[x.status||'none'];
+  h+='<div class="card"><div class="row" style="justify-content:space-between"><h2>My work</h2>'+pill(st[0],st[1])+'</div><label for="mytext">Your response or notes</label><textarea id="mytext">'+E(x.text||'')+'</textarea><label for="mylink">Link to your file (https://…)</label><input id="mylink" type="url" value="'+E(x.link||'')+'"><div class="row" style="margin-top:14px"><button class="acc" data-a="submit">'+(x.status&&x.status!=='none'?'Update submission':'Hand in')+'</button></div>'
+  +(t.released&&x.scores?'<div class="sec"><h3>Results</h3>'+(t.criteria||[]).map(L=>'<div><b>'+L+'</b> '+E(crit[LET.indexOf(L)])+': <span class="grade">'+E(x.scores[L]??'–')+'</span>/8</div>').join('')+(x.comment?'<p><b>Feedback:</b> '+E(x.comment)+'</p>':'')+'</div>':'<p class="mute">Results will appear here when your teacher releases them.</p>')+'</div>';
+  return h;
+ }
+ const st=sortS(S.students.filter(s=>(c?.studentIds||[]).includes(s.id)));
+ h+='<div class="card"><h2>Hand-ins and marking</h2><p class="mute">Set each student\'s status, criterion levels (0–8) and feedback, then save the row.</p><div class="scroll"><table class="stack"><thead><tr><th>Student</th><th>Status</th><th>Work</th>'+(t.criteria||[]).map(L=>'<th>'+L+'</th>').join('')+'<th>Feedback</th><th></th></tr></thead><tbody>'
+ +st.map(s=>{const x=sub(t.id,s.id)||{},k=E(s.id),link=safeUrl(x.link);return'<tr><td><b>'+E(sname(s))+'</b></td><td><select id="st_'+k+'">'+Object.entries(SUBST).map(([v,[l]])=>'<option value="'+v+'"'+((x.status||'none')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></td><td>'+(x.text?'<span class="mute">'+E(x.text.slice(0,60))+'</span>':'')+(link?' <a href="'+E(link)+'" target="_blank" rel="noopener">Open</a>':'')+'</td>'
+  +(t.criteria||[]).map(L=>'<td><select id="sc_'+k+'_'+L+'" aria-label="Criterion '+L+'"><option value="">–</option>'+[0,1,2,3,4,5,6,7,8].map(n=>'<option'+(String(x.scores?.[L]??'')===String(n)?' selected':'')+'>'+n+'</option>').join('')+'</select></td>').join('')
+  +'<td><input id="cm_'+k+'" value="'+E(x.comment||'')+'" aria-label="Feedback"></td><td><button class="sm" data-a="mark" data-id="'+k+'">Save</button></td></tr>'}).join('')+'</tbody></table></div></div>';
+ return h;
+};
+VIEWS.yeargroups=()=>{
+ if(V.ygId){const y=byId('yearGroups',V.ygId);if(y){const st=sortS(S.students.filter(s=>s.ygId===y.id)),cl=S.classes.filter(c=>c.ygId===y.id);
+  return'<div class="crumb"><button data-a="nav" data-p="yeargroups">Year groups</button></div><div class="top"><div><h1>'+E(y.name)+'</h1><div class="mute">'+E(y.programme)+' · '+st.length+' students</div></div><div class="row"><button class="ghost" data-a="editYg">Edit</button><button class="acc" data-a="newstudent">Add student</button></div></div>'
+  +'<div class="card"><h2>Classes</h2><div class="grid" style="margin-top:12px">'+(cl.map(c=>'<button class="tile" data-a="class" data-id="'+E(c.id)+'"><h3>'+E(c.name)+'</h3><p>'+E(c.teacher)+'</p></button>').join('')||'<div class="empty">No classes.</div>')+'</div></div>'
+  +'<div class="card"><h2>Students</h2>'+studentTable(st)+'</div>'}}
+ return'<div class="top"><h1>Year groups</h1><button class="acc" data-a="newYg">Add year group</button></div><div class="grid">'+(S.yearGroups.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(y=>'<button class="tile" data-a="yg" data-id="'+E(y.id)+'"><h3>'+E(y.name)+'</h3><p>'+E(y.programme)+' · '+S.students.filter(s=>s.ygId===y.id).length+' students · '+S.classes.filter(c=>c.ygId===y.id).length+' classes</p></button>').join('')||'<div class="card empty">No year groups yet.</div>')+'</div>';
+};
+function studentTable(st){return'<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Year group</th><th>Email</th><th>Classes</th></tr></thead><tbody>'+(st.map(s=>'<tr><td><button class="ghost sm" data-a="student" data-id="'+E(s.id)+'">'+E(sname(s))+'</button></td><td>'+E(byId('yearGroups',s.ygId)?.name)+'</td><td>'+E(s.email)+'</td><td>'+S.classes.filter(c=>(c.studentIds||[]).includes(s.id)).length+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No students.</td></tr>')+'</tbody></table></div>'}
+VIEWS.students=()=>{
+ if(V.studentView){const s=byId('students',V.studentView);if(s){const cl=S.classes.filter(c=>(c.studentIds||[]).includes(s.id));
+  return'<div class="crumb"><button data-a="nav" data-p="students">Students</button></div><div class="top"><div><h1>'+E(sname(s))+'</h1><div class="mute">'+E(byId('yearGroups',s.ygId)?.name)+' · '+E(s.email)+'</div></div><div class="row"><button class="ghost" data-a="editstudent">Edit profile</button><button class="acc" data-a="report" data-id="'+E(s.id)+'">View report</button></div></div>'
+  +(s.notes?'<div class="card"><h3>Notes</h3><p style="white-space:pre-wrap">'+E(s.notes)+'</p></div>':'')
+  +'<div class="card"><h2>Classes and current grades</h2><table class="stack"><thead><tr><th>Class</th>'+LET.map(L=>'<th>'+L+'</th>').join('')+'<th>Grade</th></tr></thead><tbody>'+(cl.filter(c=>!isPYP(c)).map(c=>{const r=critScores(c,s.id,V.term);return'<tr><td><button class="ghost sm" data-a="class" data-id="'+E(c.id)+'">'+E(c.name)+'</button></td>'+LET.map(L=>'<td>'+(r.levels[L]??'–')+'</td>').join('')+'<td class="grade">'+(r.grade??'–')+'</td></tr>'}).join('')||'<tr><td colspan="6" class="empty">Not in any class.</td></tr>')+'</tbody></table></div>'
+  +'<div class="card"><h2>Attendance</h2>'+attSummary(s.id)+'</div><div class="card"><div class="row" style="justify-content:space-between"><h2>Behaviour</h2><button class="ghost sm" data-a="newbehS">Add note</button></div><div style="margin-top:12px">'+behaviourList(S.behaviour.filter(b=>b.studentId===s.id))+'</div></div><h2 style="margin:24px 0 12px">Portfolio</h2>'+portfolioOf(s.id)
+  +'<div class="card"><h2>Service learning</h2><div class="list" style="margin-top:12px">'+(S.service.filter(x=>x.studentId===s.id).map(x=>svRow(x)).join('')||'<div class="empty">None yet.</div>')+'</div></div>'}}
+ const q=(V.q||'').toLowerCase();
+ const st=sortS(S.students).filter(s=>!q||(sname(s)+' '+s.email).toLowerCase().includes(q));
+ return'<div class="top"><h1>Students</h1><button class="acc" data-a="newstudent">Add student</button></div><div class="card"><label for="sq">Search</label><input id="sq" value="'+E(V.q||'')+'" placeholder="Name or email"><div style="margin-top:14px">'+studentTable(st)+'</div></div>';
+};
+function attSummary(sid){const c={P:0,A:0,L:0,S:0};S.att.forEach(a=>{const m=a.marks?.[sid];if(m)c[m]++});const n=c.P+c.A+c.L+c.S;
+ return n?'<div class="stats" style="margin:10px 0 0">'+Object.entries(ATT).map(([k,l])=>'<div class="stat"><b>'+c[k]+'</b><span>'+l+'</span></div>').join('')+'<div class="stat"><b>'+Math.round(100*(n-c.A)/n)+'%</b><span>Attendance rate</span></div></div>':'<p class="mute">No attendance recorded yet.</p>'}
+function attendanceView(c){
+ const st=sortS(S.students.filter(s=>(c.studentIds||[]).includes(s.id)));
+ const id=c.id+'_'+V.attDate,rec=byId('att',id)||{id,classId:c.id,date:V.attDate,marks:{}};
+ const counts={P:0,A:0,L:0,S:0};Object.values(rec.marks||{}).forEach(m=>counts[m]++);
+ return'<div class="card"><div class="row"><div><label for="attd">Date</label><input type="date" id="attd" value="'+E(V.attDate)+'" style="width:auto"></div><div class="row" style="margin-top:28px"><button class="ghost sm" data-a="allP">Mark all present</button><span class="mute">'+Object.entries(ATT).map(([k,l])=>l+' '+counts[k]).join(' · ')+'</span></div></div>'
+ +'<table style="margin-top:14px"><tbody>'+(st.map(s=>'<tr><td><b>'+E(sname(s))+'</b></td><td><div class="att">'+Object.entries(ATT).map(([k,l])=>'<button class="'+k+(rec.marks?.[s.id]===k?' on':'')+'" data-a="att" data-s="'+E(s.id)+'" data-m="'+k+'" aria-pressed="'+(rec.marks?.[s.id]===k)+'" title="'+l+'">'+l+'</button>').join('')+'</div></td></tr>').join('')||'<tr><td class="empty">No students in this class.</td></tr>')+'</tbody></table></div>';
+}
+VIEWS.attendance=()=>{
+ const pend=S.excusals.filter(x=>x.status!=='Approved'&&x.status!=='Declined');
+ const reqs='<div class="card"><h2>Absence requests from parents'+(pend.length?' <span class="pill p-late">'+pend.length+' to review</span>':'')+'</h2><div style="margin-top:12px">'+excList(S.excusals.slice(),true)+'</div></div>';
+ return attPage()+reqs};
+function attPage(){
+ if(!V.attClass||!cls(V.attClass))V.attClass=S.classes[0]?.id||'';
+ const c=cls(V.attClass);
+ const recent=S.att.filter(a=>a.classId===V.attClass).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+ return'<div class="top"><h1>Attendance</h1></div><div class="card"><label for="attc">Class or homeroom</label><select id="attc">'+S.classes.map(x=>'<option value="'+E(x.id)+'"'+(x.id===V.attClass?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></div>'+(c?attendanceView(c)+'<div class="card"><h2>Recent registers</h2><table class="stack"><thead><tr><th>Date</th>'+Object.values(ATT).map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+(recent.map(a=>{const n={P:0,A:0,L:0,S:0};Object.values(a.marks||{}).forEach(m=>n[m]++);return'<tr><td>'+E(fmtD(a.date))+'</td>'+Object.keys(ATT).map(k=>'<td>'+n[k]+'</td>').join('')+'</tr>'}).join('')||'<tr><td colspan="5" class="empty">No registers yet.</td></tr>')+'</tbody></table></div>':'<div class="card empty">Create a class first.</div>');
+}
+VIEWS.reports=()=>{
+ if(V.repStudent){const s=byId('students',V.repStudent);if(s)return reportCard(s)}
+ if(!V.repClass||!cls(V.repClass)||isPYP(cls(V.repClass)))V.repClass=S.classes.find(x=>!isPYP(x))?.id||'';
+ const c=cls(V.repClass);
+ const st=c?sortS(S.students.filter(s=>(c.studentIds||[]).includes(s.id))):[];
+ return'<div class="top"><h1>Reports</h1></div><div class="card"><label for="repc">Review a class</label><select id="repc">'+S.classes.filter(x=>!isPYP(x)).map(x=>'<option value="'+E(x.id)+'"'+(x.id===V.repClass?' selected':'')+'>'+E(x.name)+'</option>').join('')+'</select></div>'
+ +termSel()+'<button class="'+(pubd()?'ghost':'acc')+' sm" data-a="pubrep">'+(pubd()?'Unpublish '+E(V.term)+' reports for parents':'Publish '+E(V.term)+' reports to parents')+'</button></div>'+(c?'<div class="card"><h2>Proofing: '+E(c.name)+' · '+E(V.term)+'</h2><p class="mute">Check every student has a level for each criterion before generating reports.</p><div class="scroll"><table class="stack"><thead><tr><th>Student</th>'+LET.map((L,i)=>'<th>'+L+' '+E((CRIT[c.group]||[])[i]||'')+'</th>').join('')+'<th>Total</th><th>Grade</th><th></th></tr></thead><tbody>'+st.map(s=>{const r=critScores(c,s.id,V.term);return'<tr><td><b>'+E(sname(s))+'</b></td>'+LET.map(L=>'<td>'+(r.levels[L]??'<span class="pill p-bad">missing</span>')+'</td>').join('')+'<td>'+(r.total??'–')+'</td><td class="grade">'+(r.grade??'–')+'</td><td><button class="ghost sm" data-a="report" data-id="'+E(s.id)+'">Report</button></td></tr>'}).join('')+'</tbody></table></div></div>':'');
+};
+function reportCard(s,forParent){
+ const cl=S.classes.filter(c=>(c.studentIds||[]).includes(s.id)&&!isPYP(c));
+ return(forParent?'':'<div class="crumb"><button data-a="nav" data-p="reports">Reports</button></div>')+'<div class="card"><div class="top" style="margin-bottom:6px"><div><div class="crumb">Riverdale Learning Hub · '+E(V.term)+' report</div><h1>'+E(sname(s))+'</h1><div class="mute">'+E(byId('yearGroups',s.ygId)?.name)+' · '+E(fmtD(today()))+'</div></div></div>'
+ +cl.map(c=>{const r=critScores(c,s.id,V.term);const ts=S.tasks.filter(t=>t.classId===c.id&&t.type==='Summative');const last=r.tg?.comment||ts.map(t=>sub(t.id,s.id)?.comment).filter(Boolean).pop();
+  return'<div class="sec"><div class="row" style="justify-content:space-between"><h3>'+E(c.name)+'</h3><span>MYP grade <span class="grade">'+(r.grade??'–')+'</span></span></div><div class="mute">'+E(c.teacher)+'</div><table style="margin-top:8px"><tbody>'+LET.map((L,i)=>'<tr><td>'+L+': '+E(r.crit[i])+'</td><td style="width:70px"><b>'+(r.levels[L]??'–')+'</b>/8</td></tr>').join('')+'</tbody></table>'+(last?'<p><b>Teacher comment:</b> '+E(last)+'</p>':'')+'</div>'}).join('')
+ +'<div class="sec"><h3>Attendance</h3>'+attSummary(s.id)+'</div></div>';
+}
+VIEWS.mygrades=()=>{
+ const cl=myClasses();
+ return'<div class="top"><h1>My grades</h1></div><div class="card"><table class="stack"><thead><tr><th>Class</th>'+LET.map(L=>'<th>'+L+'</th>').join('')+'<th>Grade</th></tr></thead><tbody>'+cl.map(c=>{const r=critScores({...c,_rel:1},V.studentId);
+  const rel=S.tasks.filter(t=>t.classId===c.id&&t.released&&t.type==='Summative');const lv={};LET.forEach(L=>{const v=rel.filter(t=>(t.criteria||[]).includes(L)).map(t=>sub(t.id,V.studentId)?.scores?.[L]).filter(x=>x!=null&&x!=='');lv[L]=v.length?v[v.length-1]:null});
+  return'<tr><td>'+E(c.name)+'</td>'+LET.map(L=>'<td>'+(lv[L]??'–')+'</td>').join('')+'<td class="grade">'+(LET.every(L=>lv[L]!=null)?mypGrade(LET.reduce((a,L)=>a+Number(lv[L]),0)):'–')+'</td></tr>'}).join('')+'</tbody></table><p class="mute">Shows the latest released summative level for each criterion.</p></div>';
+};
+
+function portfolioOf(sid){
+ const ps=S.portfolio.filter(x=>x.studentId===sid),ev=ps.filter(x=>x.kind!=='goal').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),gl=ps.filter(x=>x.kind==='goal');
+ const mine=V.role==='student';
+ return'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div class="card"><div class="row" style="justify-content:space-between"><h2>Evidence of learning</h2>'+(mine?'<button class="acc sm" data-a="newev">Add evidence</button>':'')+'</div><div class="list" style="margin-top:12px">'
+ +(ev.map(x=>{const lk=safeUrl(x.link),c=cls(x.classId);return'<div class="item">'+dateBox(x.date)+'<div class="grow"><b>'+E(x.title)+'</b>'+(c?'<div class="mute">'+E(c.name)+'</div>':'')+(x.reflection?'<div style="white-space:pre-wrap">'+E(x.reflection)+'</div>':'')+(lk?'<a href="'+E(lk)+'" target="_blank" rel="noopener">Open</a>':'')+(x.teacherComment?'<div class="mute"><b>Teacher:</b> '+E(x.teacherComment)+'</div>':'')+'</div><button class="ghost sm" data-a="editev" data-id="'+E(x.id)+'">'+(mine?'Edit':'Comment')+'</button></div>'}).join('')||'<div class="empty">No evidence posted yet.</div>')+'</div></div>'
+ +'<div class="card"><div class="row" style="justify-content:space-between"><h2>Goals</h2>'+(mine?'<button class="ghost sm" data-a="newgoal">Add goal</button>':'')+'</div><div class="list" style="margin-top:12px">'
+ +(gl.map(g=>'<div class="item"><div class="grow"><b>'+E(g.title)+'</b>'+(g.reflection?'<div class="mute">'+E(g.reflection)+'</div>':'')+'</div>'+pill(g.status||'In progress',g.status==='Achieved'?'p-ok':'p-for')+(mine?'<button class="ghost sm" data-a="editgoal" data-id="'+E(g.id)+'">Edit</button>':'')+'</div>').join('')||'<div class="empty">No goals yet.</div>')+'</div></div></div>';
+}
+VIEWS.portfolio=()=>'<div class="top"><h1>My portfolio</h1></div>'+portfolioOf(V.studentId);
+function evForm(x){
+ const mine=V.role==='student';
+ x=x||{id:uid(),studentId:V.studentId,kind:'evidence',title:'',date:today(),classId:'',reflection:'',link:'',teacherComment:''};
+ if(!mine){openForm('Comment on evidence',[{k:'teacherComment',l:'Teacher comment',t:'area'}],x,v=>save('portfolio',{...x,...v}));return}
+ openForm(byId('portfolio',x.id)?'Edit evidence':'Add evidence of learning',[{k:'title',l:'Title',req:1},{k:'date',l:'Date',t:'date'},{k:'classId',l:'Class',t:'sel',o:[['','None'],...myClasses().map(c=>[c.id,c.name])]},{k:'reflection',l:'What did you learn? (reflection)',t:'area'},{k:'link',l:'Link to photo, file or website (https://…)',t:'url'}],x,v=>{
+  if(v.link&&!safeUrl(v.link)){toast('Links must start with https://');return}save('portfolio',{...x,...v})},byId('portfolio',x.id)?{l:'Delete',f:()=>remove('portfolio',x.id)}:null);
+}
+function goalForm(g){
+ g=g||{id:uid(),studentId:V.studentId,kind:'goal',title:'',status:'In progress',reflection:''};
+ openForm(byId('portfolio',g.id)?'Edit goal':'Add goal',[{k:'title',l:'Goal',req:1},{k:'status',l:'Status',t:'sel',o:['In progress','Achieved']},{k:'reflection',l:'Steps or reflection',t:'area'}],g,v=>save('portfolio',{...g,...v}),byId('portfolio',g.id)?{l:'Delete',f:()=>remove('portfolio',g.id)}:null);
+}
+const svPill=st=>pill(st||'Proposed',st==='Approved'?'p-for':st==='Completed'?'p-ok':st==='Needs changes'?'p-late':'p-no');
+function svRow(x,showName){return'<button class="item" data-a="editsv" data-id="'+E(x.id)+'"><div class="grow"><b>'+E(x.title)+'</b><div class="mute">'+(showName?E(sname(byId('students',x.studentId)))+' · ':'')+E(x.type||x.location||'')+' · stage: '+E(x.stage)+(x.hours?' · '+E(x.hours)+' h':'')+((x.outcomes||[]).length?' · outcomes: '+E(x.outcomes.join(', ')):'')+'</div></div>'+svPill(x.status)+'</button>'}
+VIEWS.service=()=>{
+ if(V.role==='student'){const mine=S.service.filter(x=>x.studentId===V.studentId);
+  return'<div class="top"><div><h1>'+svName(V.studentId)+'</h1><div class="mute">Plan, do and reflect on service: '+SLSTAGE.join(' → ')+'</div></div><button class="acc" data-a="newsv">Add service</button></div><div class="card"><div class="list">'+(mine.map(x=>svRow(x)).join('')||'<div class="empty">No service experiences yet. Types: '+SLT.join(', ')+'.</div>')+'</div></div>'}
+ const all=S.service.slice().sort((a,b)=>(a.status==='Proposed'?0:1)-(b.status==='Proposed'?0:1));
+ return'<div class="top"><h1>Service</h1></div><div class="card"><h2>Service learning (PYP) and Service as Action (MYP)</h2><p class="mute">Proposed ones are listed first. Open one to approve it or ask for changes.</p><div class="list">'+(all.map(x=>svRow(x,true)).join('')||'<div class="empty">No student has added service yet.</div>')+'</div></div>';
+};
+function svForm(x){
+ const stu=V.role==='student';
+ x=x||{id:uid(),studentId:V.studentId,title:'',type:SLT[0],stage:SLSTAGE[0],start:today(),hours:null,description:'',reflection:'',link:'',status:'Proposed',teacherComment:''};
+ if(!stu){openForm('Review: '+x.title,[{k:'status',l:'Status',t:'sel',o:['Proposed','Approved','Needs changes','Completed']},{k:'teacherComment',l:'Comment to student',t:'area'}],x,v=>save('service',{...x,...v}));return}
+ if(stuProg(x.studentId)==='MYP'){
+  openForm(byId('service',x.id)?'Edit Service as Action activity':'Add Service as Action activity',[{k:'title',l:'Activity name',req:1},{k:'location',l:'Location',t:'sel',o:['In-school','Out-of-school']},{k:'start',l:'Start date',t:'date'},{k:'end',l:'End date',t:'date'},{k:'stage',l:'Current stage',t:'sel',o:SLSTAGE},
+   {k:'supName',l:'Supervisor name'},{k:'supTitle',l:'Supervisor title'},{k:'supEmail',l:'Supervisor email',t:'email'},{k:'supPhone',l:'Supervisor phone'},{k:'organisation',l:'Organisation'},{k:'description',l:'Description and goals',t:'area'},{k:'aim',l:'Activity aim',t:'area'},
+   {k:'outcomes',l:'Target learning outcomes',t:'multi',o:SAOUT},{k:'hours',l:'Hours so far',t:'number'},{k:'reflection',l:'Reflection',t:'area'},{k:'link',l:'Evidence link (https://…)',t:'url'}],x,v=>{
+   if(v.link&&!safeUrl(v.link)){toast('Links must start with https://');return}save('service',{...x,...v})},byId('service',x.id)?{l:'Delete',f:()=>remove('service',x.id)}:null);
+ } else
+ openForm(byId('service',x.id)?'Edit service':'Add service',[{k:'title',l:'Title',req:1},{k:'type',l:'Type of service',t:'sel',o:SLT},{k:'stage',l:'Current stage',t:'sel',o:SLSTAGE},{k:'start',l:'Start date',t:'date'},{k:'hours',l:'Hours so far',t:'number'},{k:'description',l:'What will you do and why?',t:'area'},{k:'reflection',l:'Reflection',t:'area'},{k:'link',l:'Evidence link (https://…)',t:'url'}],x,v=>{
+  if(v.link&&!safeUrl(v.link)){toast('Links must start with https://');return}save('service',{...x,...v})},byId('service',x.id)?{l:'Delete',f:()=>remove('service',x.id)}:null);
+ if(x.teacherComment){const f=$('dform');f.insertAdjacentHTML('afterbegin','<div class="banner">Teacher: '+E(x.teacherComment)+'</div>')}
+}
+
+function tgDoc(cid,sid){const id=cid+'_'+V.term.replace(/\W/g,'')+'_'+sid;return byId('termGrades',id)||{id,classId:cid,term:V.term,studentId:sid,levels:{},comment:''}}
+/* behaviour */
+const bPill=t=>pill(t,t==='Positive'?'p-ok':t==='Concern'?'p-late':'p-bad');
+function behaviourList(list,showName){return'<div class="list">'+(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(b=>'<button class="item" data-a="editbeh" data-id="'+E(b.id)+'">'+dateBox(b.date)+'<div class="grow"><b>'+(showName?E(sname(byId('students',b.studentId)))+' · ':'')+E(b.category||'')+'</b><div style="white-space:pre-wrap">'+E(b.note)+'</div><div class="mute">'+E(b.by||'')+(b.classId&&cls(b.classId)?' · '+E(cls(b.classId).name):'')+(b.parentVisible?' · shared with parents':'')+'</div></div>'+bPill(b.type)+'</button>').join('')||'<div class="empty">No behaviour notes.</div>')+'</div>'}
+function behForm(b,sid){
+ b=b||{id:uid(),studentId:sid||'',date:today(),type:'Positive',category:'',note:'',by:'',classId:'',parentVisible:false};
+ openForm(byId('behaviour',b.id)?'Edit behaviour note':'Add behaviour note',[...(sid||b.studentId?[]:[{k:'studentId',l:'Student',t:'sel',o:sortS(S.students).map(s=>[s.id,sname(s)])}]),{k:'date',l:'Date',t:'date'},{k:'type',l:'Type',t:'sel',o:BTYPES},{k:'category',l:'Category',h:'For example Kindness, Homework, Uniform, Disruption'},{k:'note',l:'Note',t:'area',req:1},{k:'by',l:'Recorded by'},{k:'classId',l:'Class',t:'sel',o:[['','None'],...S.classes.map(c=>[c.id,c.name])]},{k:'parentVisible',l:'Share with parents',t:'sel',o:[['false','No'],['true','Yes']]}],{...b,parentVisible:String(!!b.parentVisible)},v=>save('behaviour',{...b,...v,parentVisible:v.parentVisible==='true'}),
+  byId('behaviour',b.id)?{l:'Delete note',f:()=>remove('behaviour',b.id)}:null);
+}
+VIEWS.behaviour=()=>{
+ const f=V.bf||'';const list=S.behaviour.filter(b=>!f||b.type===f);
+ return'<div class="top"><h1>Behaviour notes</h1><button class="acc" data-a="newbeh">Add note</button></div><div class="row" style="margin-bottom:14px">'+['',...BTYPES].map(t=>'<button class="sm '+(f===t?'':'ghost')+'" data-a="bf" data-v="'+t+'">'+(t||'All')+'</button>').join('')+'</div><div class="card">'+behaviourList(list,true)+'</div>';
+};
+/* class stream */
+CTAB.stream=c=>{
+ const posts=S.stream.filter(p=>p.classId===c.id).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ const staff=V.role!=='student';
+ return(staff?'<div class="card"><label for="post">Post to the class</label><textarea id="post" placeholder="Announcement, reminder or resource"></textarea><div class="row" style="margin-top:10px"><button class="acc" data-a="post">Post</button></div></div>':'')
+ +'<div class="list">'+(posts.map(p=>'<div class="item"><div class="grow"><b>'+E(p.author||'Teacher')+'</b> <span class="mute">'+E(fmtD(p.at))+'</span><div style="white-space:pre-wrap;margin-top:4px">'+E(p.text)+'</div></div>'+(staff?'<button class="ghost sm" data-a="delpost" data-id="'+E(p.id)+'">Remove</button>':'')+'</div>').join('')||'<div class="card empty">No posts yet.</div>')+'</div>';
+};
+
+/* ---------- parents ---------- */
+const repSet=()=>byId('settings','reports')||{id:'reports',published:{}};
+const pubd=t=>!!repSet().published?.[t||V.term];
+function contactsFor(sid){const seen=new Set();return S.classes.filter(c=>(c.studentIds||[]).includes(sid)).map(c=>({who:c.teacher,role:(isPYP(c)&&/homeroom/i.test(c.name)?'Homeroom teacher':c.subject+' teacher')})).filter(x=>x.who&&!seen.has(x.who)&&seen.add(x.who))}
+function parentDash(){
+ const s=byId('students',V.studentId);if(!s)return'<div class="card empty">Pick a child under "Viewing as".</div>';
+ const ids=S.classes.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>c.id);
+ const due=S.tasks.filter(t=>ids.includes(t.classId)&&(t.due||'')>=today()).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
+ const news=S.announcements.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).filter(a=>!a.ygId||a.ygId===s.ygId).slice(0,4);
+ return'<div class="top"><div><div class="crumb">Parent of '+E(sname(s))+' · '+E(byId('yearGroups',s.ygId)?.name||'')+'</div><h1>Welcome'+(s.parentName?', '+E(s.parentName.split(' ')[0]):'')+'</h1></div><div class="row"><button class="ghost" data-a="nav" data-p="child">Reports and profile</button><button class="acc" data-a="newexc">Report an absence</button></div></div>'
+ +'<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div class="card"><h2>Attendance</h2>'+attSummary(s.id)+'</div>'
+ +'<div class="card"><h2>Key contacts</h2>'+(contactsFor(s.id).map(c=>'<div class="sec" style="margin-top:8px;padding-top:8px"><b>'+E(c.who)+'</b><div class="mute">'+E(c.role)+'</div></div>').join('')||'<p class="mute">No teachers listed yet.</p>')+'</div></div>'
+ +'<div class="card"><h2>School announcements</h2><div class="list" style="margin-top:12px">'+(news.map(newsItem).join('')||'<div class="empty">No announcements.</div>')+'</div></div>'
+ +'<div class="card"><h2>Coming up for '+E(s.first)+'</h2><div class="list" style="margin-top:12px">'+(due.map(t=>'<div class="item">'+dateBox(t.due)+'<div class="grow"><b>'+E(t.title)+'</b><div class="mute">'+E(cls(t.classId)?.name||'')+' · '+E(t.type)+'</div></div></div>').join('')||'<div class="empty">Nothing due.</div>')+'</div></div>';
+}
+function newsItem(a){return'<div class="item">'+dateBox((a.at||'').slice(0,10))+'<div class="grow"><b>'+E(a.title)+'</b>'+(a.ygId?' <span class="mute">· '+E(byId('yearGroups',a.ygId)?.name||'')+'</span>':'')+'<div style="white-space:pre-wrap">'+E(a.body)+'</div></div>'+(V.role==='admin'||V.role==='teacher'?'<button class="ghost sm" data-a="editnews" data-id="'+E(a.id)+'">Edit</button>':'')+'</div>'}
+VIEWS.news=()=>{const staff=V.role==='admin'||V.role==='teacher',s=byId('students',V.studentId);
+ const list=S.announcements.slice().sort((a,b)=>(b.at||'').localeCompare(a.at||'')).filter(a=>staff||!a.ygId||a.ygId===s?.ygId);
+ return'<div class="top"><h1>Announcements</h1>'+(staff?'<button class="acc" data-a="newnews">New announcement</button>':'')+'</div><div class="list">'+(list.map(newsItem).join('')||'<div class="card empty">No announcements yet.</div>')+'</div>'};
+function newsForm(a){a=a||{id:uid(),title:'',body:'',ygId:'',at:new Date().toISOString()};
+ openForm(byId('announcements',a.id)?'Edit announcement':'New announcement for parents',[{k:'title',l:'Title',req:1},{k:'body',l:'Message',t:'area'},{k:'ygId',l:'Who sees it',t:'sel',o:[['','Whole school'],...ygOpts()]}],a,v=>save('announcements',{...a,...v}),byId('announcements',a.id)?{l:'Delete',f:()=>remove('announcements',a.id)}:null)}
+VIEWS.child=()=>{const s=byId('students',V.studentId);if(!s)return'';
+ const tab=V.ctab||'profile',tabs=[['profile','Profile'],['attendance','Attendance'],['reports','Reports'],['behaviour','Behaviour'],['portfolio','Portfolio and service']];
+ let body='';
+ if(tab==='profile')body='<div class="card"><table><tbody>'+[['Name',sname(s)],['Year group',byId('yearGroups',s.ygId)?.name],['Email',s.email],['Date of birth',fmtD(s.dob)],['Parent or guardian',s.parentName],['Parent email',s.parentEmail],['Parent phone',s.parentPhone]].map(([k,v])=>'<tr><th>'+k+'</th><td>'+E(v||'—')+'</td></tr>').join('')+'</tbody></table><p class="mute">To change these details, contact the school office.</p></div>'
+  +'<div class="card"><h2>Classes</h2><div class="chips" style="margin-top:10px">'+S.classes.filter(c=>(c.studentIds||[]).includes(s.id)).map(c=>'<span class="chip">'+E(c.name)+'</span>').join('')+'</div></div>';
+ if(tab==='attendance')body='<div class="card"><h2>Attendance</h2>'+attSummary(s.id)+'</div><div class="card"><h2>Absence requests</h2>'+excList(S.excusals.filter(x=>x.studentId===s.id))+'<div class="row" style="margin-top:12px"><button class="acc" data-a="newexc">Report an absence</button></div></div>';
+ if(tab==='reports')body=termSel()+'</div>'+(pubd()?reportCard(s,true):'<div class="card empty">The '+E(V.term)+' report has not been published yet.</div>');
+ if(tab==='behaviour')body='<div class="card">'+behaviourList(S.behaviour.filter(b=>b.studentId===s.id&&b.parentVisible)).replace(/data-a="editbeh"/g,'data-x')+'</div>';
+ if(tab==='portfolio')body=portfolioOf(s.id).replace(/<button class="ghost sm" data-a="editev"[^>]*>[^<]*<\/button>/g,'')+'<div class="card"><h2>'+svName(s.id)+'</h2><div class="list" style="margin-top:12px">'+(S.service.filter(x=>x.studentId===s.id).map(x=>'<div class="item"><div class="grow"><b>'+E(x.title)+'</b><div class="mute">'+E(x.stage)+'</div></div>'+svPill(x.status)+'</div>').join('')||'<div class="empty">None yet.</div>')+'</div></div>';
+ return'<div class="top"><div><div class="crumb">'+E(byId('yearGroups',s.ygId)?.name||'')+'</div><h1>'+E(sname(s))+'</h1></div></div><div class="tabs">'+tabs.map(([k,l])=>'<button class="'+(tab===k?'on':'')+'" data-a="ctab" data-t="'+k+'">'+l+'</button>').join('')+'</div>'+body};
+const excPill=st=>pill(st||'Pending',st==='Approved'?'p-ok':st==='Declined'?'p-bad':'p-late');
+function excList(list,staff){return'<div class="list">'+(list.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(x=>'<div class="item">'+dateBox(x.date)+'<div class="grow"><b>'+(staff?E(sname(byId('students',x.studentId)))+' · ':'')+E(x.days)+' day'+(x.days==1?'':'s')+'</b><div>'+E(x.reason)+'</div>'+(x.reply?'<div class="mute">School: '+E(x.reply)+'</div>':'')+'</div>'+excPill(x.status)+(staff?'<button class="ghost sm" data-a="revexc" data-id="'+E(x.id)+'">Review</button>':'')+'</div>').join('')||'<div class="empty">No absence requests.</div>')+'</div>'}
+function excForm(){const x={id:uid(),studentId:V.studentId,date:today(),days:1,reason:'',status:'Pending',reply:'',at:new Date().toISOString()};
+ openForm('Report an absence',[{k:'date',l:'First day of absence',t:'date'},{k:'days',l:'Number of days',t:'number'},{k:'reason',l:'Reason',t:'area',req:1}],x,v=>{save('excusals',{...x,...v});toast('Sent to the school')})}
+function excReview(x){openForm('Absence request: '+sname(byId('students',x.studentId)),[{k:'status',l:'Decision',t:'sel',o:['Pending','Approved','Declined']},{k:'reply',l:'Reply to parent',t:'area'}],x,v=>save('excusals',{...x,...v}))}
+VIEWS.excuse=()=>'<div class="top"><h1>Absence requests</h1><button class="acc" data-a="newexc">Report an absence</button></div><div class="card">'+excList(S.excusals.filter(x=>x.studentId===V.studentId))+'</div>';
+
+/* ---------- nav + render ---------- */
+const NAV_STAFF=[['dash','Dashboard'],['classes','Classes'],['yeargroups','Year groups'],['students','Students'],['attendance','Attendance'],['behaviour','Behaviour'],['service','Service'],['news','Announcements'],['reports','Reports']];
+const NAV_PAR=[['dash','Home'],['child','My child'],['news','Announcements'],['excuse','Absence requests']];
+const NAV_STU=[['dash','My dashboard'],['classes','My classes'],['portfolio','Portfolio'],['service','Service learning'],['mygrades','My grades']];
+function render(){
+ const a=document.activeElement;
+ if($('dlg').open||(a&&a.closest&&a.closest('main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&render.fromData)){pendingRender=true;render.fromData=false;return}
+ pendingRender=false;render.fromData=false;
+ const roleSel=$('role');
+ roleSel.innerHTML='<option value="admin">Admin / coordinator</option><option value="teacher">Teacher</option><optgroup label="Student">'+sortS(S.students).map(s=>'<option value="s:'+E(s.id)+'">'+E(sname(s))+'</option>').join('')+'</optgroup><optgroup label="Parent">'+sortS(S.students).map(s=>'<option value="p:'+E(s.id)+'">Parent of '+E(sname(s))+'</option>').join('')+'</optgroup>';
+ roleSel.value=V.role==='student'?'s:'+V.studentId:V.role==='parent'?'p:'+V.studentId:V.role;
+ const nav=V.role==='parent'?NAV_PAR:V.role==='student'?NAV_STU.map(([k,l])=>[k,k==='service'?svName(V.studentId):l]):NAV_STAFF;
+ const navPage={class:'classes',unit:'classes',task:'classes'}[V.page]||V.page;
+ $('nav').innerHTML=nav.map(([k,l])=>'<button class="navi'+(navPage===k?' on':'')+'" data-a="nav" data-p="'+k+'">'+l+'</button>').join('');
+ if(V.role==='parent'&&!['dash','child','news','excuse'].includes(V.page))V.page='dash';
+ if(V.role!=='parent'&&['child','excuse'].includes(V.page))V.page='dash';
+ if(V.role==='student'&&!['dash','classes','class','unit','task','mygrades','portfolio','service'].includes(V.page))V.page='dash';
+ if(V.role!=='student'&&(V.page==='mygrades'||V.page==='portfolio'))V.page='dash';
+ const banner=mode==='sample'?'<div class="banner">Sample mode: showing made-up students. Changes last until you reload. Open this page signed in to save to the shared school database.</div>':mode==='loading'?'<div class="banner">Connecting to the school database…</div>':'';
+ $('main').innerHTML=banner+(VIEWS[V.page]||VIEWS.dash)();
+ window.claude?.hot?.snapshot?.(()=>V);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,id=b.dataset.id;
+ const c=cls(V.classId);
+ ({
+  nav:()=>go({page:b.dataset.p,ygId:'',studentView:'',repStudent:''}),
+  class:()=>go({page:'class',classId:id,tab:'overview'}),
+  tab:()=>go({tab:b.dataset.t}),
+  unit:()=>{const u=byId('units',id);go({page:'unit',unitId:id,classId:u?.classId||V.classId})},
+  task:()=>{const t=byId('tasks',id);go({page:'task',taskId:id,classId:t?.classId||V.classId})},
+  yg:()=>go({page:'yeargroups',ygId:id}),
+  student:()=>go({page:'students',studentView:id}),
+  report:()=>go({page:'reports',repStudent:id}),
+  newclass:()=>classForm(),editclass:()=>c&&classForm(c),members:()=>c&&membersForm(c),
+  newstudent:()=>studentForm(V.ygId?{id:uid(),first:'',last:'',ygId:V.ygId,email:'',dob:'',notes:''}:null),
+  editstudent:()=>studentForm(byId('students',V.studentView)),
+  newYg:()=>ygForm(),editYg:()=>ygForm(byId('yearGroups',V.ygId)),
+  newunit:()=>unitForm(null,V.classId),editunit:()=>unitForm(byId('units',V.unitId)),
+  newtask:()=>{const t={id:uid(),classId:V.classId,term:V.term,unitId:V.page==='unit'?V.unitId:'',title:'',type:'Formative',category:'Homework',due:today()+'T15:00',desc:'',criteria:[],released:false};taskForm(t)},
+  edittask:()=>taskForm(byId('tasks',V.taskId)),
+  newlesson:()=>lessonForm(byId('units',V.unitId)),editlesson:()=>{const u=byId('units',V.unitId);lessonForm(u,(u.lessons||[]).find(l=>l.id===id))},
+  newev:()=>evForm(),editev:()=>evForm(byId('portfolio',id)),newgoal:()=>goalForm(),editgoal:()=>goalForm(byId('portfolio',id)),
+  newsv:()=>svForm(),
+  gbv:()=>go({gbView:b.dataset.v}),
+  ctab:()=>go({ctab:b.dataset.t}),newexc:()=>excForm(),revexc:()=>excReview(byId('excusals',id)),newnews:()=>newsForm(),editnews:()=>newsForm(byId('announcements',id)),
+  pubrep:()=>{const r=repSet();save('settings',{...r,published:{...(r.published||{}),[V.term]:!pubd()}})},
+  tg:()=>{const d=tgDoc(V.classId,b.dataset.s),L=b.dataset.l,n=b.dataset.n,levels={...d.levels};if(String(levels[L])===n)delete levels[L];else levels[L]=n==='NA'?'NA':Number(n);save('termGrades',{...d,levels})},
+  newbeh:()=>behForm(),newbehS:()=>behForm(null,V.studentView),editbeh:()=>behForm(byId('behaviour',id)),bf:()=>go({bf:b.dataset.v}),
+  post:()=>{const t=$('post').value.trim();if(!t)return;save('stream',{id:uid(),classId:V.classId,text:t,author:cls(V.classId)?.teacher||'Teacher',at:new Date().toISOString()})},
+  delpost:()=>remove('stream',id),editsv:()=>svForm(byId('service',id)),
+  release:()=>{const t=byId('tasks',V.taskId);save('tasks',{...t,released:!t.released})},
+  mark:()=>{const t=byId('tasks',V.taskId),old=sub(t.id,id)||{id:t.id+'_'+id,taskId:t.id,studentId:id,text:'',link:'',submittedAt:''};
+   const scores={...(old.scores||{})};(t.criteria||[]).forEach(L=>{const v=$('sc_'+id+'_'+L).value;if(v==='')delete scores[L];else scores[L]=Number(v)});
+   save('subs',{...old,status:$('st_'+id).value,scores,comment:$('cm_'+id).value.trim()})},
+  submit:()=>{const t=byId('tasks',V.taskId),old=sub(t.id,V.studentId)||{id:t.id+'_'+V.studentId,taskId:t.id,studentId:V.studentId,scores:null,comment:''};
+   const link=$('mylink').value.trim();if(link&&!safeUrl(link)){toast('Links must start with https://');return}
+   save('subs',{...old,text:$('mytext').value.trim(),link,status:(t.due&&new Date()>new Date(t.due))?'late':'sub',submittedAt:new Date().toISOString()});toast('Handed in')},
+  att:()=>{const cid=V.page==='attendance'?V.attClass:V.classId,rid=cid+'_'+V.attDate,rec=byId('att',rid)||{id:rid,classId:cid,date:V.attDate,marks:{}};
+   save('att',{...rec,marks:{...rec.marks,[b.dataset.s]:b.dataset.m}})},
+  allP:()=>{const cid=V.page==='attendance'?V.attClass:V.classId,cc=cls(cid),rid=cid+'_'+V.attDate,rec=byId('att',rid)||{id:rid,classId:cid,date:V.attDate,marks:{}};
+   const marks={...rec.marks};(cc?.studentIds||[]).forEach(s=>{if(!marks[s])marks[s]='P'});save('att',{...rec,marks})}
+ })[a]?.();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='role'){const v=t.value;if(v.startsWith('p:'))go({role:'parent',studentId:v.slice(2),page:'dash',ctab:'profile'});else if(v.startsWith('s:'))go({role:'student',studentId:v.slice(2),page:'dash'});else go({role:v,studentId:'',page:'dash'})}
+ else if(t.id==='attd')go({attDate:t.value||today()});
+ else if(t.id==='attc')go({attClass:t.value});
+ else if(t.id==='repc')go({repClass:t.value});
+ else if(t.id==='termsel')go({term:t.value});
+ else if(t.dataset.tgc){const d=tgDoc(V.classId,t.dataset.tgc);if((d.comment||'')!==t.value.trim())save('termGrades',{...d,comment:t.value.trim()})}
+});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){V.q=e.target.value;clearTimeout(window._sq);window._sq=setTimeout(()=>{render.fromData=false;const pos=e.target.selectionStart;$('main').innerHTML=VIEWS.students();const n=$('sq');n.focus();n.setSelectionRange(pos,pos)},250)}});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(pendingRender&&!$('dlg').open){const a=document.activeElement;if(!(a&&a.closest&&a.closest('main')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()}},50)});
+
+/* ---------- data loading ---------- */
+function useSample(){if(mode==='live')return;mode='sample';const d=JSON.parse(JSON.stringify(SAMPLE));COLLS.forEach(c=>S[c]=d[c]||[]);if((V.role==='student'||V.role==='parent')&&!byId('students',V.studentId))V.role='admin';render()}
+render();
+(async()=>{
+ let got=null;
+ try{got=await window.claude?.use?.('db')}catch(e){got=null}
+ if(!got){useSample();return}
+ db=got;const seen=new Set();
+ loadTimer=setTimeout(()=>{if(mode!=='live')useSample()},10000);
+ COLLS.forEach(c=>db.collection(c).onSnapshot(snap=>{
+  if(mode==='sample'&&snap.metadata.fromCache)return;
+  S[c]=snap.docs.map(d=>({...d.data(),id:d.id}));
+  if(!snap.metadata.fromCache)seen.add(c);
+  if(seen.size===COLLS.length&&mode!=='live'){mode='live';clearTimeout(loadTimer)}
+  render.fromData=true;render();
+ },err=>{if(mode!=='live')useSample();else toast('Lost connection to the database')}));
+})();
+}
+</script>
+</body>
+</html>
