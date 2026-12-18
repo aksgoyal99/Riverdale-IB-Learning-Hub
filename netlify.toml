@@ -1,0 +1,4 @@
+[build]
+  # No build step: the site is the ready-made files in web/.
+  publish = "web"
+  command = ""
