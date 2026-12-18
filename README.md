@@ -6,7 +6,7 @@ The school's own IB learning platform (EYP, PYP and MYP): curriculum, classes, u
 
 - **Front end:** a single page of plain HTML and JavaScript, no framework and no build tools.
 - **Data and logins:** Supabase (project "Managebac"). Everyone signs in with email and password; their role (admin, teacher, student, parent) comes from the `hub_profiles` table.
-- **Hosting:** Netlify site `riverdale-learning-hub`, which publishes the `web/` folder.
+- **Hosting:** Netlify project `riverdale-ib-learning-hub` (https://riverdale-ib-learning-hub.netlify.app), which publishes the `web/` folder.
 
 ## Files
 
